@@ -82,6 +82,8 @@ Most accounting demos are mutable CRUD tables with a chatbot bolted on. **Accoun
 
 ## Architecture at a Glance
 
+**Interactive diagram:** [Hexagonal & Screaming Architecture — source-backed explorer](docs/architecture.html) (standalone HTML, works offline).
+
 ```mermaid
 flowchart LR
   subgraph Web["apps/web · TanStack Start + React 19 + shadcn/ui"]
