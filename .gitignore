@@ -1,0 +1,19 @@
+# Go
+services/api/api
+*.out
+
+# Node / TanStack Start
+node_modules/
+dist/
+.output/
+.vinxi/
+.tanstack/
+src/routeTree.gen.ts
+
+# Env & OS
+.env
+.env.local
+.DS_Store
+
+# Agent runtime
+.atl/

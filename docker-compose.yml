@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: accountings-pro-postgres
+    environment:
+      POSTGRES_USER: accountings
+      POSTGRES_PASSWORD: accountings_dev_password
+      POSTGRES_DB: accountings_pro
+    ports:
+      - "5432:5432"
+    volumes:
+      - accountings_pgdata:/var/lib/postgresql/data
+      - ./services/api/db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accountings -d accountings_pro"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  accountings_pgdata:

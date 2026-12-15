@@ -1,0 +1,495 @@
+openapi: 3.1.0
+info:
+  title: Accountings Pro API
+  version: 2.0.0
+  description: Hexagonal modular monolith API for Accountings Pro (Templates, Double-Entry Ledger, Trial Balance & AI Copilot).
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Service health check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/v1/templates:
+    get:
+      operationId: listTemplates
+      summary: List accounting templates
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TemplateCategory"
+      responses:
+        "200":
+          description: Accounting templates list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateListResponse"
+        "400":
+          description: Invalid category filter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createTemplate
+      summary: Create an accounting template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateRequest"
+      responses:
+        "201":
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/templates/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getTemplate
+      summary: Get an accounting template by ID
+      responses:
+        "200":
+          description: Accounting template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "404":
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateTemplate
+      summary: Update an accounting template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTemplateRequest"
+      responses:
+        "200":
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteTemplate
+      summary: Delete an accounting template
+      responses:
+        "204":
+          description: Template deleted
+        "404":
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/ledger/validate:
+    post:
+      operationId: validateLedgerEntry
+      summary: Validate a double-entry journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateLedgerRequest"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerValidationResult"
+        "400":
+          description: Malformed request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/ledger/entries:
+    get:
+      operationId: listJournalEntries
+      summary: List posted journal entries
+      responses:
+        "200":
+          description: Posted journal entries list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntryListResponse"
+    post:
+      operationId: postJournalEntry
+      summary: Validate and post a balanced journal entry to the ledger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateLedgerRequest"
+      responses:
+        "201":
+          description: Posted journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "400":
+          description: Validation or balance error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/ledger/entries/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: deleteJournalEntry
+      summary: Delete a posted journal entry
+      responses:
+        "204":
+          description: Journal entry deleted
+        "404":
+          description: Journal entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/ledger/summary:
+    get:
+      operationId: getLedgerSummary
+      summary: Get trial balance and real-time ledger KPI summary
+      responses:
+        "200":
+          description: Trial balance and ledger KPIs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerSummaryResponse"
+
+  /api/v1/copilot/assist:
+    post:
+      operationId: copilotAssist
+      summary: Run the AI accounting copilot to draft entries, recommend templates, or analyze the ledger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotAssistRequest"
+      responses:
+        "200":
+          description: Copilot structured response with optional actionable artifacts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CopilotAssistResponse"
+        "400":
+          description: Invalid prompt request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    TemplateCategory:
+      type: string
+      enum: [balance, cashflow, tax, payroll, audit]
+
+    PlanTier:
+      type: string
+      enum: [basic, pro, premium]
+
+    Template:
+      type: object
+      required: [id, title, description, category, tier, format, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        tier:
+          $ref: "#/components/schemas/PlanTier"
+        format:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    TemplateListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Template"
+
+    CreateTemplateRequest:
+      type: object
+      required: [title, description, category, tier, format]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        tier:
+          $ref: "#/components/schemas/PlanTier"
+        format:
+          type: string
+
+    UpdateTemplateRequest:
+      type: object
+      required: [title, description, category, tier, format]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: "#/components/schemas/TemplateCategory"
+        tier:
+          $ref: "#/components/schemas/PlanTier"
+        format:
+          type: string
+
+    LedgerLine:
+      type: object
+      required: [accountCode, debitCents, creditCents]
+      properties:
+        accountCode:
+          type: string
+        description:
+          type: string
+        debitCents:
+          type: integer
+          format: int64
+          minimum: 0
+        creditCents:
+          type: integer
+          format: int64
+          minimum: 0
+
+    ValidateLedgerRequest:
+      type: object
+      required: [reference, currency, lines]
+      properties:
+        reference:
+          type: string
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/LedgerLine"
+
+    LedgerValidationResult:
+      type: object
+      required: [balanced, totalDebitCents, totalCreditCents, differenceCents, engine, errors]
+      properties:
+        balanced:
+          type: boolean
+        totalDebitCents:
+          type: integer
+          format: int64
+        totalCreditCents:
+          type: integer
+          format: int64
+        differenceCents:
+          type: integer
+          format: int64
+        engine:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string
+
+    JournalEntry:
+      type: object
+      required: [id, reference, currency, lines, totalDebitCents, totalCreditCents, engine, postedAt]
+      properties:
+        id:
+          type: string
+        reference:
+          type: string
+        currency:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/LedgerLine"
+        totalDebitCents:
+          type: integer
+          format: int64
+        totalCreditCents:
+          type: integer
+          format: int64
+        engine:
+          type: string
+        postedAt:
+          type: string
+          format: date-time
+
+    JournalEntryListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalEntry"
+
+    TrialBalanceRow:
+      type: object
+      required: [accountCode, accountName, debitCents, creditCents, netBalanceCents]
+      properties:
+        accountCode:
+          type: string
+        accountName:
+          type: string
+        debitCents:
+          type: integer
+          format: int64
+        creditCents:
+          type: integer
+          format: int64
+        netBalanceCents:
+          type: integer
+          format: int64
+
+    LedgerSummaryResponse:
+      type: object
+      required: [entryCount, balancedCount, totalDebitCents, totalCreditCents, activeAccountCount, engine, accounts]
+      properties:
+        entryCount:
+          type: integer
+        balancedCount:
+          type: integer
+        totalDebitCents:
+          type: integer
+          format: int64
+        totalCreditCents:
+          type: integer
+          format: int64
+        activeAccountCount:
+          type: integer
+        engine:
+          type: string
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrialBalanceRow"
+
+    CopilotIntent:
+      type: string
+      enum: [draft_entry, recommend_templates, analyze_ledger, general]
+
+    CopilotAssistRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt:
+          type: string
+
+    CopilotAssistResponse:
+      type: object
+      required: [id, intent, summary, reasoning, engine, suggestedFollowUps, createdAt]
+      properties:
+        id:
+          type: string
+        intent:
+          $ref: "#/components/schemas/CopilotIntent"
+        summary:
+          type: string
+        reasoning:
+          type: array
+          items:
+            type: string
+        engine:
+          type: string
+        draftEntry:
+          $ref: "#/components/schemas/ValidateLedgerRequest"
+        recommendedTemplates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Template"
+        suggestedFollowUps:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
