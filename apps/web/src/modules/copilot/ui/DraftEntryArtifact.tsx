@@ -140,11 +140,11 @@ export function DraftEntryArtifact({
               <span className="font-mono text-xs font-semibold text-foreground">
                 {draft.reference}
               </span>
-              <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted-foreground">
+              <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[11px] uppercase text-muted-foreground">
                 {draft.currency}
               </span>
               {draft.period ? (
-                <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                   {draft.period}
                 </span>
               ) : null}

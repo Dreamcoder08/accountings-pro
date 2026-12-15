@@ -172,12 +172,12 @@ export function JournalEntriesList({
                             <Badge tone={BADGE_TONE.SUCCESS}>Posted</Badge>
                           )}
 
-                          <span className="rounded-md border border-subtle bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                          <span className="rounded-md border border-subtle bg-card px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                             {entry.period}
                           </span>
 
                           {provenance ? (
-                            <Badge tone={confidenceTone} className="py-0 text-[10px]">
+                            <Badge tone={confidenceTone} className="py-0 text-[11px]">
                               <span className="uppercase">
                                 {provenance.sourceType}
                               </span>
@@ -191,13 +191,13 @@ export function JournalEntriesList({
                           ) : null}
 
                           {entry.reversalOfEntryId ? (
-                            <span className="rounded-md border border-info-border bg-info-soft px-1.5 py-0.5 font-mono text-[10px] text-info">
+                            <span className="rounded-md border border-info-border bg-info-soft px-1.5 py-0.5 font-mono text-[11px] text-info">
                               Reversal of {entry.reversalOfEntryId}
                             </span>
                           ) : null}
 
                           {entry.reversedByEntryId ? (
-                            <span className="rounded-md border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] text-warning">
+                            <span className="rounded-md border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[11px] text-warning">
                               Reversed by {entry.reversedByEntryId}
                             </span>
                           ) : null}

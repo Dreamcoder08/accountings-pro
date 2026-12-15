@@ -348,7 +348,7 @@ export function LedgerValidatorForm({
                         aria-label={`Line ${index + 1} account code`}
                         className="h-8 w-full rounded-lg border border-input bg-card px-2.5 font-mono text-xs text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       />
-                      <span className="mt-1 block truncate text-[10px] text-faint">
+                      <span className="mt-1 block truncate text-[11px] text-faint">
                         {accountLabel}
                       </span>
                     </td>

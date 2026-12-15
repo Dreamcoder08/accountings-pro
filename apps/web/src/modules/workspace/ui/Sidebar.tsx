@@ -156,11 +156,11 @@ export function Sidebar({
                   <span className="truncate text-sm font-semibold tracking-tight text-foreground">
                     Accountings Pro
                   </span>
-                  <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                     2026
                   </span>
                 </div>
-                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-subtle bg-background/80 px-2 py-0.5 text-[10px] text-muted-foreground">
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-subtle bg-background/80 px-2 py-0.5 text-[11px] text-muted-foreground">
                   <span
                     className={cn("h-1.5 w-1.5 rounded-full", statusColor)}
                   />
@@ -207,7 +207,7 @@ export function Sidebar({
             {!collapsed ? <span>Quick search...</span> : null}
           </span>
           {!collapsed ? (
-            <kbd className="rounded-md border border-subtle bg-card px-1.5 py-0.5 font-mono text-[10px] text-faint">
+            <kbd className="rounded-md border border-subtle bg-card px-1.5 py-0.5 font-mono text-[11px] text-faint">
               ⌘K
             </kbd>
           ) : null}
@@ -247,7 +247,7 @@ export function Sidebar({
                 </span>
 
                 {!collapsed && showExceptionsBadge ? (
-                  <span className="rounded-full border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-warning">
+                  <span className="rounded-full border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-warning">
                     {openExceptionsCount}
                   </span>
                 ) : null}
@@ -297,7 +297,7 @@ export function Sidebar({
               <p className="truncate font-mono text-[11px] text-muted-foreground">
                 {engineName}
               </p>
-              <p className="truncate font-mono text-[10px] text-faint">
+              <p className="truncate font-mono text-[11px] text-faint">
                 copilot: {copilotEngine}
               </p>
             </div>

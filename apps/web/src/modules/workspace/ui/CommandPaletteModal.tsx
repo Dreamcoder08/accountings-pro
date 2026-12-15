@@ -88,7 +88,7 @@ export function CommandPaletteModal({
             aria-label="Command palette search"
             className="w-full bg-transparent text-sm text-ink placeholder:text-faint focus:outline-none"
           />
-          <kbd className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-faint">
+          <kbd className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-faint">
             ESC
           </kbd>
         </div>
@@ -117,7 +117,7 @@ export function CommandPaletteModal({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 text-[10px] font-medium uppercase text-faint">
+                        <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 text-[11px] font-medium uppercase text-faint">
                           {item.group}
                         </span>
                         <span className="truncate text-sm font-medium text-foreground">
