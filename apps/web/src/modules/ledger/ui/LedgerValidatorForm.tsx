@@ -75,8 +75,8 @@ function createDefaultLines(): EditableLedgerLine[] {
     },
     {
       id: "default-2",
-      accountCode: "4102",
-      description: "Consulting & advisory revenue recognized",
+      accountCode: "4101",
+      description: "Consulting revenue recognized",
       debitInput: "",
       creditInput: "2500.00",
     },
@@ -319,7 +319,7 @@ export function LedgerValidatorForm({
           />
         </div>
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-subtle bg-canvas">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-subtle bg-background">
           <table className="w-full min-w-[640px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-subtle bg-elevated/60 text-[11px] font-medium uppercase tracking-wider text-faint">
@@ -346,7 +346,7 @@ export function LedgerValidatorForm({
                         }
                         placeholder="1101"
                         aria-label={`Line ${index + 1} account code`}
-                        className="h-8 w-full rounded-lg border border-subtle bg-surface px-2.5 font-mono text-xs text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+                        className="h-8 w-full rounded-lg border border-input bg-card px-2.5 font-mono text-xs text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       />
                       <span className="mt-1 block truncate text-[10px] text-faint">
                         {accountLabel}
@@ -360,7 +360,7 @@ export function LedgerValidatorForm({
                         }
                         placeholder="Line memo or narration"
                         aria-label={`Line ${index + 1} description`}
-                        className="h-8 w-full rounded-lg border border-subtle bg-surface px-2.5 text-xs text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+                        className="h-8 w-full rounded-lg border border-input bg-card px-2.5 text-xs text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       />
                     </td>
                     <td className="px-2.5 py-2 align-top">
@@ -374,7 +374,7 @@ export function LedgerValidatorForm({
                         }
                         placeholder="0.00"
                         aria-label={`Line ${index + 1} debit`}
-                        className="h-8 w-full rounded-lg border border-subtle bg-surface px-2.5 text-right font-mono text-xs tabular-nums text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+                        className="h-8 w-full rounded-lg border border-input bg-card px-2.5 text-right font-mono text-xs tabular-nums text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       />
                     </td>
                     <td className="px-2.5 py-2 align-top">
@@ -388,7 +388,7 @@ export function LedgerValidatorForm({
                         }
                         placeholder="0.00"
                         aria-label={`Line ${index + 1} credit`}
-                        className="h-8 w-full rounded-lg border border-subtle bg-surface px-2.5 text-right font-mono text-xs tabular-nums text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+                        className="h-8 w-full rounded-lg border border-input bg-card px-2.5 text-right font-mono text-xs tabular-nums text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                       />
                     </td>
                     <td className="px-2 py-2 text-center align-top">
@@ -397,7 +397,7 @@ export function LedgerValidatorForm({
                         onClick={() => handleRemoveLine(line.id)}
                         disabled={lines.length <= 2}
                         aria-label={`Remove line ${index + 1}`}
-                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle-fill hover:text-negative disabled:cursor-not-allowed disabled:opacity-30"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle-fill hover:text-negative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <TrashIcon size={14} />
                       </button>
@@ -470,7 +470,7 @@ export function LedgerValidatorForm({
                     : "Entry failed double-entry validation."}
                 </span>
               </div>
-              <span className="rounded-md border border-subtle bg-canvas/70 px-2 py-0.5 font-mono text-[11px] text-muted">
+              <span className="rounded-md border border-subtle bg-background/70 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                 {validationResult.engine}
               </span>
             </div>

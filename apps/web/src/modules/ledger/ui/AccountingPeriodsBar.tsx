@@ -36,7 +36,7 @@ export function AccountingPeriodsBar({
           <p className="text-xs font-medium uppercase tracking-wider text-faint">
             Accounting Periods
           </p>
-          <p className="mt-0.5 text-xs text-muted">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Select a period for posting or lock closed periods against new
             postings and reversals.
           </p>
@@ -65,16 +65,16 @@ export function AccountingPeriodsBar({
                     "flex items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors",
                     isSelected
                       ? "border-strong bg-elevated"
-                      : "border-subtle bg-canvas",
+                      : "border-subtle bg-background",
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => onSelectPeriod(item.period)}
-                    className="flex cursor-pointer items-center gap-2 text-left"
+                    className="flex cursor-pointer items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     title={`Use ${item.period} in composer`}
                   >
-                    <span className="font-mono text-xs font-semibold text-ink">
+                    <span className="font-mono text-xs font-semibold text-foreground">
                       {item.period}
                     </span>
                     <Badge

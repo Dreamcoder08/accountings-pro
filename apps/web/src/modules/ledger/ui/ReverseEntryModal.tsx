@@ -45,12 +45,12 @@ export function ReverseEntryModal({
     >
       {entry ? (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="rounded-xl border border-subtle bg-canvas p-3 text-xs">
+          <div className="rounded-xl border border-subtle bg-background p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono font-semibold text-ink">
+              <span className="font-mono font-semibold text-foreground">
                 {entry.reference}
               </span>
-              <span className="font-mono font-semibold tabular-nums text-ink">
+              <span className="font-mono font-semibold tabular-nums text-foreground">
                 {formatCents(entry.totalDebitCents, entry.currency)}
               </span>
             </div>

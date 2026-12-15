@@ -145,10 +145,10 @@ export function ExecutiveBriefingView({
               </Badge>
             ) : null}
           </div>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-1.5 font-display text-3xl leading-[1.1] font-normal tracking-tight text-foreground sm:text-[2.2rem]">
             Executive Briefing
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Live period close readiness, cash position, governed exceptions, and
             prioritized close actions.
           </p>
@@ -203,7 +203,7 @@ export function ExecutiveBriefingView({
             <Card className="flex items-center gap-4 p-5 md:col-span-2 lg:col-span-1">
               <ReadinessRing score={briefing.closeReadinessScore} />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-muted">
+                <p className="text-xs font-medium text-muted-foreground">
                   Close Readiness
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -224,34 +224,34 @@ export function ExecutiveBriefingView({
             </Card>
 
             <Card className="p-5">
-              <div className="flex items-center justify-between text-xs text-muted">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Cash Position (1101)</span>
                 <ScaleIcon size={15} className="text-accent" />
               </div>
-              <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink">
+              <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
                 {formatCents(briefing.cashBalanceCents)}
               </p>
               <p className="mt-1 text-xs text-faint">
-                Net Cash &amp; Cash Equivalents
+                Net Cash &amp; Equivalents
               </p>
             </Card>
 
             <Card className="p-5">
-              <div className="flex items-center justify-between text-xs text-muted">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Posted Volume</span>
                 <BookOpenIcon size={15} className="text-info" />
               </div>
-              <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink">
+              <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
                 {formatCents(briefing.totalVolumeCents)}
               </p>
-              <p className="mt-1 text-xs text-faint">
+              <p className="mt-1 font-mono text-xs tabular-nums text-faint">
                 {briefing.postedEntriesCount} posted ·{" "}
                 {briefing.reversedEntriesCount} reversed
               </p>
             </Card>
 
             <Card className="p-5">
-              <div className="flex items-center justify-between text-xs text-muted">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Open Exceptions</span>
                 {briefing.openExceptionsCount > 0 ? (
                   <ShieldAlertIcon size={15} className="text-warning" />
@@ -279,7 +279,7 @@ export function ExecutiveBriefingView({
                   <button
                     type="button"
                     onClick={() => onNavigate(WORKSPACE_ROUTES.EXCEPTIONS)}
-                    className="cursor-pointer text-xs font-medium text-accent hover:underline"
+                    className="cursor-pointer text-xs font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     Review
                   </button>
@@ -288,10 +288,10 @@ export function ExecutiveBriefingView({
             </Card>
           </div>
 
-          <Card className="border-strong bg-linear-to-br from-surface via-surface to-elevated">
+          <Card className="border-strong bg-linear-to-br from-card via-card to-elevated">
             <CardHeader className="border-b border-subtle">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br from-ai-from via-ai-via to-ai-to text-white">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br from-ai-from via-ai-via to-ai-to text-primary-foreground shadow-xs">
                   <SparklesIcon size={15} />
                 </div>
                 <div>
@@ -305,7 +305,7 @@ export function ExecutiveBriefingView({
               <Badge tone={BADGE_TONE.AI}>Governed Insights</Badge>
             </CardHeader>
             <CardContent className="pt-4">
-              <p className="text-sm leading-relaxed text-ink">
+              <p className="text-sm leading-relaxed text-foreground">
                 {briefing.summary}
               </p>
             </CardContent>
@@ -313,7 +313,7 @@ export function ExecutiveBriefingView({
 
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold tracking-tight text-ink">
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">
                 Prioritized Close Actions
               </h2>
               <span className="text-xs text-faint">
@@ -353,10 +353,10 @@ export function ExecutiveBriefingView({
                           {action.targetRoute}
                         </span>
                       </div>
-                      <h3 className="mt-3 text-sm font-semibold tracking-tight text-ink">
+                      <h3 className="mt-3 text-sm font-semibold tracking-tight text-foreground">
                         {action.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted">
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         {action.description}
                       </p>
                     </div>

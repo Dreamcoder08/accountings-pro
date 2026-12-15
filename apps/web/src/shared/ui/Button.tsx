@@ -1,3 +1,4 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "@/shared/lib/cn";
 
@@ -20,30 +21,42 @@ export const BUTTON_SIZE = {
 
 export type ButtonSize = (typeof BUTTON_SIZE)[keyof typeof BUTTON_SIZE];
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export const buttonVariants = cva(
+  "inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-all duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:border-ring active:translate-y-[0.5px] disabled:pointer-events-none disabled:opacity-45",
+  {
+    variants: {
+      variant: {
+        [BUTTON_VARIANT.PRIMARY]:
+          "border border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        [BUTTON_VARIANT.SECONDARY]:
+          "border border-subtle bg-elevated text-foreground shadow-2xs hover:border-strong hover:bg-hover",
+        [BUTTON_VARIANT.GHOST]:
+          "border border-transparent bg-transparent text-muted-foreground hover:bg-subtle-fill hover:text-foreground",
+        [BUTTON_VARIANT.DANGER]:
+          "border border-negative-border bg-negative-soft text-negative hover:bg-negative/20",
+        [BUTTON_VARIANT.AI]:
+          "border border-transparent bg-linear-to-r from-ai-from via-ai-via to-ai-to text-primary-foreground shadow-sm hover:opacity-92",
+      },
+      size: {
+        [BUTTON_SIZE.SM]: "h-8 gap-1.5 rounded-lg px-3 text-xs",
+        [BUTTON_SIZE.MD]: "h-9 gap-2 rounded-xl px-3.5 text-sm",
+        [BUTTON_SIZE.LG]: "h-11 gap-2 rounded-xl px-5 text-sm",
+      },
+    },
+    defaultVariants: {
+      variant: BUTTON_VARIANT.PRIMARY,
+      size: BUTTON_SIZE.MD,
+    },
+  },
+);
+
+export interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   ref?: Ref<HTMLButtonElement>;
 }
-
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  [BUTTON_VARIANT.PRIMARY]:
-    "bg-accent text-inverse hover:bg-accent-hover border border-transparent shadow-xs",
-  [BUTTON_VARIANT.SECONDARY]:
-    "bg-elevated text-ink hover:bg-hover border border-subtle",
-  [BUTTON_VARIANT.GHOST]:
-    "bg-transparent text-muted hover:text-ink hover:bg-subtle-fill border border-transparent",
-  [BUTTON_VARIANT.DANGER]:
-    "bg-negative-soft text-negative hover:opacity-90 border border-negative-border",
-  [BUTTON_VARIANT.AI]:
-    "bg-linear-to-r from-ai-from via-ai-via to-ai-to text-white hover:opacity-95 border border-transparent shadow-sm",
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  [BUTTON_SIZE.SM]: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  [BUTTON_SIZE.MD]: "h-9 px-3.5 text-sm rounded-xl gap-2",
-  [BUTTON_SIZE.LG]: "h-11 px-5 text-sm rounded-xl gap-2",
-};
 
 export function Button({
   className,
@@ -57,12 +70,10 @@ export function Button({
     <button
       ref={ref}
       type={type}
-      className={cn(
-        "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-45",
-        VARIANT_CLASSES[variant],
-        SIZE_CLASSES[size],
-        className,
-      )}
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
   );

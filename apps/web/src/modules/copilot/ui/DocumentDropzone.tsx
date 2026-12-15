@@ -90,14 +90,15 @@ export function DocumentDropzone({
 
   return (
     <div
+      data-slot="document-dropzone"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={(event) => void handleDrop(event)}
       className={cn(
-        "rounded-2xl border border-dashed p-4 transition-colors",
+        "rounded-2xl border border-dashed p-4 shadow-card transition-colors",
         dragging
           ? "border-accent bg-accent-soft"
-          : "border-strong bg-surface/80 hover:border-accent/60",
+          : "border-strong bg-card/85 hover:border-accent/60",
       )}
     >
       <input
@@ -111,14 +112,14 @@ export function DocumentDropzone({
 
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3 text-left">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-subtle bg-canvas text-accent">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-subtle bg-background text-accent">
             <UploadIcon size={16} />
           </div>
           <div>
-            <p className="text-xs font-semibold text-ink">
+            <p className="text-xs font-semibold text-foreground">
               Document Ingestion Dropzone
             </p>
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Drop a <span className="font-mono">.csv</span>,{" "}
               <span className="font-mono">.json</span>,{" "}
               <span className="font-mono">.txt</span>, or{" "}

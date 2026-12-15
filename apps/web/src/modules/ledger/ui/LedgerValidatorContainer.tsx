@@ -198,10 +198,10 @@ export function LedgerValidatorContainer({
         <p className="text-xs font-medium uppercase tracking-wider text-faint">
           General Ledger Studio
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+        <h1 className="mt-1.5 font-display text-3xl leading-[1.1] font-normal tracking-tight text-foreground sm:text-[2.2rem]">
           Double-Entry Ledger
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           Compose, verify, and post immutable journal entries across controlled
           accounting periods.
         </p>

@@ -96,7 +96,7 @@ export function JournalEntriesList({
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search reference, period, or code..."
             aria-label="Search posted journal entries"
-            className="h-8 w-full rounded-xl border border-subtle bg-canvas pr-3 pl-8 text-xs text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+            className="h-8 w-full rounded-xl border border-input bg-background pr-3 pl-8 text-xs text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         </div>
       </CardHeader>
@@ -172,7 +172,7 @@ export function JournalEntriesList({
                             <Badge tone={BADGE_TONE.SUCCESS}>Posted</Badge>
                           )}
 
-                          <span className="rounded-md border border-subtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                          <span className="rounded-md border border-subtle bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                             {entry.period}
                           </span>
 
@@ -203,7 +203,7 @@ export function JournalEntriesList({
                           ) : null}
                         </div>
 
-                        <p className="mt-0.5 truncate text-xs text-muted">
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
                           {entry.lines
                             .map((line) => line.accountCode)
                             .join(" → ")}{" "}
@@ -214,7 +214,7 @@ export function JournalEntriesList({
                     </button>
 
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm font-semibold tabular-nums text-ink">
+                      <span className="font-mono text-sm font-semibold tabular-nums text-foreground">
                         {formatCents(entry.totalDebitCents, entry.currency)}
                       </span>
                       {!isReversed ? (
@@ -238,24 +238,24 @@ export function JournalEntriesList({
                   </div>
 
                   {isExpanded ? (
-                    <div className="border-t border-subtle bg-surface/60 px-4 py-3">
+                    <div className="border-t border-subtle bg-card/60 px-4 py-3">
                       {provenance &&
                       (provenance.sourceRef || provenance.reasoning) ? (
-                        <div className="mb-3 rounded-xl border border-subtle bg-canvas px-3 py-2 text-xs text-muted">
-                          <span className="font-medium text-ink">
+                        <div className="mb-3 rounded-xl border border-subtle bg-background px-3 py-2 text-xs text-muted-foreground">
+                          <span className="font-medium text-foreground">
                             Provenance:
                           </span>{" "}
                           <span className="font-mono uppercase text-faint">
                             {provenance.sourceType}
                           </span>
                           {provenance.sourceRef ? (
-                            <span className="font-mono text-muted">
+                            <span className="font-mono text-muted-foreground">
                               {" "}
                               ({provenance.sourceRef})
                             </span>
                           ) : null}
                           {provenance.reasoning ? (
-                            <span className="text-muted">
+                            <span className="text-muted-foreground">
                               {" "}
                               — {provenance.reasoning}
                             </span>
@@ -278,13 +278,13 @@ export function JournalEntriesList({
                               <tr
                                 key={`${entry.id}-${line.accountCode}-${index}`}
                               >
-                                <td className="py-2 pr-3 font-mono text-ink">
+                                <td className="py-2 pr-3 font-mono text-foreground">
                                   {line.accountCode}{" "}
                                   <span className="font-sans text-faint">
                                     · {resolveAccountLabel(line.accountCode, accounts)}
                                   </span>
                                 </td>
-                                <td className="py-2 pr-3 text-muted">
+                                <td className="py-2 pr-3 text-muted-foreground">
                                   {line.description || "—"}
                                 </td>
                                 <td className="py-2 text-right font-mono tabular-nums text-info">

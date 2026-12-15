@@ -21,18 +21,18 @@ export interface AccountPreset {
 }
 
 export const ACCOUNT_PRESETS: readonly AccountPreset[] = [
-  { code: "1101", name: "Cash & Cash Equivalents", type: "Asset" },
+  { code: "1101", name: "Cash & Equivalents", type: "Asset" },
   { code: "1201", name: "Accounts Receivable", type: "Asset" },
-  { code: "1501", name: "Prepaid Expenses & Software", type: "Asset" },
+  { code: "1501", name: "Software & Equipment", type: "Asset" },
   { code: "2101", name: "Accounts Payable", type: "Liability" },
-  { code: "2201", name: "Accrued Payroll & Benefits", type: "Liability" },
-  { code: "2301", name: "Taxes Payable", type: "Liability" },
-  { code: "3101", name: "Retained Earnings", type: "Equity" },
-  { code: "4101", name: "SaaS Subscription Revenue", type: "Revenue" },
-  { code: "4102", name: "Consulting & Advisory Revenue", type: "Revenue" },
+  { code: "2201", name: "Payroll Liabilities", type: "Liability" },
+  { code: "2301", name: "Tax Payable", type: "Liability" },
+  { code: "3101", name: "Owner Equity", type: "Equity" },
+  { code: "4101", name: "Consulting Revenue", type: "Revenue" },
+  { code: "4102", name: "SaaS Subscription Revenue", type: "Revenue" },
   { code: "5101", name: "Payroll Expense", type: "Expense" },
-  { code: "5201", name: "Cloud Infrastructure Expense", type: "Expense" },
-  { code: "5301", name: "Professional Services Expense", type: "Expense" },
+  { code: "5201", name: "Cloud Infrastructure", type: "Expense" },
+  { code: "5301", name: "Operating Expenses", type: "Expense" },
 ];
 
 export function getAccountName(code: string): string {

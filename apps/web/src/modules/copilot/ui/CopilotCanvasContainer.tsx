@@ -233,56 +233,56 @@ export function CopilotCanvasContainer({
     <section className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col justify-between gap-6">
       {!hasConversation ? (
         <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-subtle bg-surface px-3 py-1 text-xs text-muted">
+          <div className="inline-flex items-center gap-2 rounded-full border border-subtle bg-card px-3 py-1 text-xs text-muted-foreground shadow-card">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             <span>
               Accountings Pro Copilot · Hybrid LLM &amp; Deterministic Validator
             </span>
           </div>
 
-          <h1 className="mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-5 max-w-2xl font-display text-4xl leading-[1.08] font-normal tracking-tight text-foreground sm:text-5xl">
             What would you like to book or analyze today?
           </h1>
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             Draft balanced double-entry journal postings, ingest CSV/JSON/XML
             invoices, or inspect live trial balance metrics with full provenance.
           </p>
 
           <div className="mt-7 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-subtle bg-surface px-4 py-3.5 text-left">
+            <div className="rounded-2xl border border-subtle bg-card px-4 py-3.5 text-left shadow-card">
               <p className="text-[11px] font-medium uppercase tracking-wider text-faint">
                 Posted Volume
               </p>
-              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-ink">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-foreground">
                 {summary ? formatCents(summary.totalDebitCents) : "—"}
               </p>
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {summary
                   ? `${summary.entryCount} balanced entries`
                   : "Syncing ledger..."}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-subtle bg-surface px-4 py-3.5 text-left">
+            <div className="rounded-2xl border border-subtle bg-card px-4 py-3.5 text-left shadow-card">
               <p className="text-[11px] font-medium uppercase tracking-wider text-faint">
                 Active Accounts
               </p>
-              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-ink">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-foreground">
                 {summary ? summary.activeAccountCount : "—"}
               </p>
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {summary ? `Engine: ${summary.engine}` : "Checking engine..."}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-subtle bg-surface px-4 py-3.5 text-left">
+            <div className="rounded-2xl border border-subtle bg-card px-4 py-3.5 text-left shadow-card">
               <p className="text-[11px] font-medium uppercase tracking-wider text-faint">
                 Templates Ready
               </p>
-              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-ink">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-foreground">
                 {templateCount}
               </p>
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Balance, cashflow, tax, payroll &amp; audit
               </p>
             </div>
@@ -304,7 +304,7 @@ export function CopilotCanvasContainer({
                 key={suggestion}
                 type="button"
                 onClick={() => void submitPrompt(suggestion)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-subtle bg-surface px-3.5 py-2 text-xs text-muted transition-all hover:border-strong hover:bg-elevated hover:text-ink"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-subtle bg-card px-3.5 py-2 text-xs text-muted-foreground transition-all hover:border-strong hover:bg-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <SparklesIcon size={12} className="text-accent" />
                 <span>{suggestion}</span>
@@ -315,9 +315,9 @@ export function CopilotCanvasContainer({
       ) : (
         <div className="flex flex-1 flex-col gap-6 pb-4">
           <div className="flex items-center justify-between border-b border-subtle pb-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <SparklesIcon size={16} className="text-accent" />
-              <h1 className="text-sm font-semibold tracking-tight text-ink">
+              <h1 className="font-display text-2xl leading-none font-normal tracking-tight text-foreground">
                 AI Accounting Copilot
               </h1>
             </div>
@@ -335,9 +335,9 @@ export function CopilotCanvasContainer({
             return (
               <div key={turn.id} className="flex flex-col gap-4">
                 <div className="flex justify-end">
-                  <div className="max-w-xl rounded-2xl border border-subtle bg-elevated px-4 py-3 text-sm text-ink">
+                  <div className="max-w-xl rounded-2xl border border-subtle bg-elevated px-4 py-3 text-sm text-foreground">
                     {turn.document ? (
-                      <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-subtle bg-canvas px-2 py-0.5 font-mono text-[11px] text-accent">
+                      <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-subtle bg-background px-2 py-0.5 font-mono text-[11px] text-accent">
                         <FileTextIcon size={12} />
                         <span>{turn.document.fileName}</span>
                       </div>
@@ -347,8 +347,8 @@ export function CopilotCanvasContainer({
                 </div>
 
                 {turn.pending ? (
-                  <div className="flex flex-col gap-2.5 rounded-2xl border border-subtle bg-surface p-5">
-                    <div className="flex items-center gap-2 text-xs text-muted">
+                  <div className="flex flex-col gap-2.5 rounded-2xl border border-subtle bg-card p-5 shadow-card">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <SparklesIcon
                         size={14}
                         className="animate-pulse text-accent"
@@ -370,7 +370,7 @@ export function CopilotCanvasContainer({
                     </div>
                   </div>
                 ) : turn.response ? (
-                  <div className="flex flex-col gap-4 rounded-2xl border border-subtle bg-surface p-5">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-subtle bg-card p-5 shadow-card">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={BADGE_TONE.AI}>
@@ -397,7 +397,7 @@ export function CopilotCanvasContainer({
                         <button
                           type="button"
                           onClick={() => toggleReasoning(turn.id)}
-                          className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted transition-colors hover:text-ink"
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <span>
                             {reasoningOpen
@@ -416,12 +416,12 @@ export function CopilotCanvasContainer({
                       ) : null}
                     </div>
 
-                    <p className="text-sm leading-relaxed text-ink">
+                    <p className="text-sm leading-relaxed text-foreground">
                       {turn.response.summary}
                     </p>
 
                     {reasoningOpen && turn.response.reasoning.length > 0 ? (
-                      <ol className="space-y-1.5 rounded-xl border border-subtle bg-canvas px-4 py-3 text-xs text-muted">
+                      <ol className="space-y-1.5 rounded-xl border border-subtle bg-background px-4 py-3 text-xs text-muted-foreground">
                         {turn.response.reasoning.map((step, index) => (
                           <li key={`${turn.id}-step-${index}`} className="flex gap-2">
                             <span className="font-mono text-faint">
@@ -448,7 +448,7 @@ export function CopilotCanvasContainer({
                     turn.response.recommendedTemplates.length > 0 ? (
                       <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-medium text-muted">
+                          <span className="text-xs font-medium text-muted-foreground">
                             Recommended Templates
                           </span>
                           <Button
@@ -484,7 +484,7 @@ export function CopilotCanvasContainer({
                             key={followUp}
                             type="button"
                             onClick={() => void submitPrompt(followUp)}
-                            className="cursor-pointer rounded-full border border-subtle bg-canvas px-3 py-1 text-xs text-muted transition-colors hover:border-strong hover:text-ink"
+                            className="cursor-pointer rounded-full border border-subtle bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-strong hover:text-foreground"
                           >
                             {followUp}
                           </button>
@@ -513,7 +513,7 @@ export function CopilotCanvasContainer({
 
         <form
           onSubmit={handleFormSubmit}
-          className="aurora-composer rounded-2xl border border-strong bg-elevated p-3 shadow-xl"
+          className="atelier-composer rounded-2xl border border-strong bg-elevated/95 p-3 backdrop-blur-md"
         >
           <textarea
             ref={textareaRef}
@@ -523,7 +523,7 @@ export function CopilotCanvasContainer({
             onKeyDown={handleTextareaKeyDown}
             placeholder="Ask Copilot to draft a journal entry, analyze the trial balance, or add notes for an uploaded document..."
             aria-label="Ask AI Accounting Copilot"
-            className="w-full resize-none bg-transparent px-2 py-1 text-sm text-ink placeholder:text-faint focus:outline-none"
+            className="w-full resize-none bg-transparent px-2 py-1 text-sm text-foreground placeholder:text-faint focus:outline-none"
           />
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2.5">
@@ -540,7 +540,7 @@ export function CopilotCanvasContainer({
                 </span>
               </Button>
               <span className="hidden sm:inline">·</span>
-              <span className="hidden rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono sm:inline">
+              <span className="hidden rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono sm:inline">
                 Enter
               </span>
               <span className="hidden sm:inline">to send</span>

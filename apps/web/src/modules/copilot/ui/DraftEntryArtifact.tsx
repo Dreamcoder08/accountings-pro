@@ -129,22 +129,22 @@ export function DraftEntryArtifact({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-strong bg-surface">
+    <div className="overflow-hidden rounded-2xl border border-strong bg-card shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle bg-elevated/70 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-subtle bg-canvas text-accent">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-subtle bg-background text-accent">
             <BookOpenIcon size={14} />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-ink">
+              <span className="font-mono text-xs font-semibold text-foreground">
                 {draft.reference}
               </span>
-              <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted">
+              <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted-foreground">
                 {draft.currency}
               </span>
               {draft.period ? (
-                <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                   {draft.period}
                 </span>
               ) : null}
@@ -158,7 +158,7 @@ export function DraftEntryArtifact({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+              "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums",
               confidenceGradientClass,
             )}
           >
@@ -182,16 +182,16 @@ export function DraftEntryArtifact({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-subtle bg-canvas/70 px-4 py-2 text-[11px] text-muted">
-        <span className="inline-flex items-center gap-1 font-medium text-ink">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-subtle bg-background/70 px-4 py-2 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1 font-medium text-foreground">
           <FileTextIcon size={12} className="text-accent" />
           Provenance:
         </span>
-        <span className="rounded border border-subtle bg-surface px-1.5 py-0.5 font-mono uppercase text-faint">
+        <span className="rounded border border-subtle bg-card px-1.5 py-0.5 font-mono uppercase text-faint">
           {effectiveProvenance.sourceType}
         </span>
         {effectiveProvenance.sourceRef ? (
-          <span className="font-mono text-ink">
+          <span className="font-mono text-foreground">
             {effectiveProvenance.sourceRef}
           </span>
         ) : null}
@@ -215,13 +215,13 @@ export function DraftEntryArtifact({
           <tbody className="divide-y divide-subtle">
             {draft.lines.map((line, index) => (
               <tr key={`${draft.reference}-${line.accountCode}-${index}`}>
-                <td className="py-2.5 pr-3 font-mono text-ink">
+                <td className="py-2.5 pr-3 font-mono text-foreground">
                   {line.accountCode}{" "}
                   <span className="font-sans text-faint">
                     · {getAccountName(line.accountCode)}
                   </span>
                 </td>
-                <td className="py-2.5 pr-3 text-muted">
+                <td className="py-2.5 pr-3 text-muted-foreground">
                   {line.description || "—"}
                 </td>
                 <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-info">
@@ -239,7 +239,7 @@ export function DraftEntryArtifact({
           </tbody>
           <tfoot>
             <tr className="border-t border-strong font-semibold">
-              <td className="pt-2.5 text-muted" colSpan={2}>
+              <td className="pt-2.5 text-muted-foreground" colSpan={2}>
                 Total
               </td>
               <td className="pt-2.5 pr-3 text-right font-mono tabular-nums text-info">

@@ -1,5 +1,26 @@
+import { cva } from "class-variance-authority";
 import type { InputHTMLAttributes, Ref, TextareaHTMLAttributes } from "react";
 import { cn } from "@/shared/lib/cn";
+
+export const inputVariants = cva(
+  "w-full rounded-xl border border-input bg-background text-sm text-foreground placeholder:text-faint transition-all duration-150 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+  {
+    variants: {
+      control: {
+        input: "h-9 px-3",
+        textarea: "px-3 py-2.5",
+      },
+      invalid: {
+        false: "",
+        true: "border-negative-border focus-visible:border-negative focus-visible:ring-negative/30",
+      },
+    },
+    defaultVariants: {
+      control: "input",
+      invalid: false,
+    },
+  },
+);
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -18,18 +39,23 @@ export function Input({
   ...props
 }: Readonly<InputProps>) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-slot="field" className="flex flex-col gap-1.5">
       {label ? (
-        <label htmlFor={id} className="text-xs font-medium text-muted">
+        <label
+          htmlFor={id}
+          data-slot="label"
+          className="text-xs font-medium text-muted-foreground"
+        >
           {label}
         </label>
       ) : null}
       <input
         ref={ref}
         id={id}
+        data-slot="input"
+        aria-invalid={error ? true : undefined}
         className={cn(
-          "h-9 w-full rounded-xl border border-subtle bg-canvas px-3 text-sm text-ink placeholder:text-faint transition-colors focus:border-strong focus:outline-none disabled:opacity-50",
-          error && "border-negative-border focus:border-negative",
+          inputVariants({ control: "input", invalid: Boolean(error) }),
           className,
         )}
         {...props}
@@ -59,18 +85,23 @@ export function Textarea({
   ...props
 }: Readonly<TextareaProps>) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-slot="field" className="flex flex-col gap-1.5">
       {label ? (
-        <label htmlFor={id} className="text-xs font-medium text-muted">
+        <label
+          htmlFor={id}
+          data-slot="label"
+          className="text-xs font-medium text-muted-foreground"
+        >
           {label}
         </label>
       ) : null}
       <textarea
         ref={ref}
         id={id}
+        data-slot="textarea"
+        aria-invalid={error ? true : undefined}
         className={cn(
-          "w-full rounded-xl border border-subtle bg-canvas px-3 py-2.5 text-sm text-ink placeholder:text-faint transition-colors focus:border-strong focus:outline-none disabled:opacity-50",
-          error && "border-negative-border focus:border-negative",
+          inputVariants({ control: "textarea", invalid: Boolean(error) }),
           className,
         )}
         {...props}

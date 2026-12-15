@@ -150,10 +150,10 @@ export function TemplatesCatalogContainer({
           <p className="text-xs font-medium uppercase tracking-wider text-faint">
             Standardized Workflows
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-1.5 font-display text-3xl leading-[1.1] font-normal tracking-tight text-foreground sm:text-[2.2rem]">
             Templates Library
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Create, curate, and launch compliance-ready accounting templates across
             every financial domain.
           </p>
@@ -165,16 +165,16 @@ export function TemplatesCatalogContainer({
         </Button>
       </header>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-subtle bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-subtle bg-card p-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSelectedCategory(FILTER_ALL)}
             className={cn(
-              "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors",
+              "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               selectedCategory === FILTER_ALL
-                ? "bg-accent text-inverse"
-                : "text-muted hover:bg-subtle-fill hover:text-ink",
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "text-muted-foreground hover:bg-subtle-fill hover:text-foreground",
             )}
           >
             All ({templates.length})
@@ -189,10 +189,10 @@ export function TemplatesCatalogContainer({
                 type="button"
                 onClick={() => setSelectedCategory(category)}
                 className={cn(
-                  "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors",
+                  "cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   selectedCategory === category
-                    ? "bg-accent text-inverse"
-                    : "text-muted hover:bg-subtle-fill hover:text-ink",
+                    ? "bg-primary text-primary-foreground shadow-2xs"
+                    : "text-muted-foreground hover:bg-subtle-fill hover:text-foreground",
                 )}
               >
                 {TEMPLATE_CATEGORY_LABELS[category]} ({count})
@@ -212,7 +212,7 @@ export function TemplatesCatalogContainer({
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Filter templates..."
             aria-label="Filter templates"
-            className="h-8 w-full rounded-xl border border-subtle bg-canvas pr-3 pl-8 text-xs text-ink placeholder:text-faint focus:border-strong focus:outline-none"
+            className="h-8 w-full rounded-xl border border-input bg-background pr-3 pl-8 text-xs text-foreground placeholder:text-faint transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         </div>
       </div>
@@ -267,9 +267,11 @@ export function TemplatesCatalogContainer({
         description="This action permanently removes the template from the workspace."
         maxWidthClass="max-w-md"
       >
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Are you sure you want to delete{" "}
-          <span className="font-medium text-ink">{deletingTemplate?.title}</span>
+          <span className="font-medium text-foreground">
+            {deletingTemplate?.title}
+          </span>
           ?
         </p>
         <div className="mt-5 flex items-center justify-end gap-2">

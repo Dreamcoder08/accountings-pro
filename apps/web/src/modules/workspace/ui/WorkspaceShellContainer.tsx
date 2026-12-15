@@ -149,7 +149,7 @@ export function WorkspaceShellContainer({
   ];
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="flex min-h-screen bg-background text-foreground">
       <Sidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileSidebarOpen}
@@ -168,19 +168,19 @@ export function WorkspaceShellContainer({
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-subtle bg-canvas/85 px-4 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-subtle bg-background/85 px-4 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-subtle bg-surface text-muted"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-subtle bg-card text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <SidebarIcon size={16} />
             </button>
             <div className="flex items-center gap-1.5">
               <SparklesIcon size={15} className="text-accent" />
-              <span className="text-sm font-semibold tracking-tight text-ink">
+              <span className="text-sm font-semibold tracking-tight text-foreground">
                 Accountings Pro
               </span>
             </div>
@@ -190,7 +190,7 @@ export function WorkspaceShellContainer({
             type="button"
             onClick={() => setPaletteOpen(true)}
             aria-label="Open Command Palette"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-subtle bg-surface px-2.5 text-xs text-muted"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-subtle bg-card px-2.5 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <CommandIcon size={13} />
             <span>⌘K</span>
