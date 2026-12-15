@@ -1,7 +1,7 @@
 # Accountings Pro — Horizonte 1 (Foundations) & Horizonte 2 (AI-Native 2026)
 
 Feature: Upgrade Accountings Pro from advanced demo to production-grade Hexagonal / Screaming Architecture accounting platform with immutable ledger reversals, accounting periods, Postgres persistence, real TanStack Router routes, pinned dependencies, hybrid LLM+ruleengine Copilot with document ingestion, Governed Autonomy Exception Queue, and Predictive Zero-State Executive Briefing.
-Status: in_progress
+Status: completed
 
 ## Specs
 
@@ -43,10 +43,10 @@ Status: in_progress
 
 ## Tasks
 
-- [ ] **T1** (S1): Initialize Git baseline + feature branch, update OpenAPI 3.1 contract, SQL migrations (`001_init.sql` + `002_h1_h2.sql`), and `docker-compose.yml` port check. Route: inline. Commit: pending.
-- [ ] **T2** (S2, S3): Implement Go backend Horizonte 1 & 2 (`ledger` immutability/reversals/periods/accounts, `exceptions` slice, `briefing` slice, `postgres` `pgx/v5` adapters, `copilot` hybrid LLM + document ingestion, full table-driven tests). Route: delegated writer (`gentle-ai-worker`, parallel with T3; disjoint surface `services/api/`). Commit: pending.
-- [ ] **T3** (S4, S5, S6): Implement Frontend Horizonte 1 & 2 (pinned `package.json`, aligned accounts, real TanStack Router routes, Reversals & Periods UI, Executive Briefing `/`, Exception Queue `/exceptions`, Copilot Document Dropzone `/copilot`). Route: delegated writer (`gentle-ai-worker`, parallel with T2; disjoint surface `apps/web/`). Commit: pending.
-- [ ] **T4** (S7): Seam check, `make check`, live Postgres persistence verification, live browser verification across all routes, `README.md` update, and independent `gentle-ai-verify`. Route: inline + verifier. Commit: pending.
+- [x] **T1** (S1): Initialize Git baseline + feature branch, update OpenAPI 3.1 contract, SQL migrations (`001_init.sql` + `002_h1_h2.sql`), and `docker-compose.yml` port check. Route: inline. Commit: `1af12d5`.
+- [x] **T2** (S2, S3): Implement Go backend Horizonte 1 & 2 (`ledger` immutability/reversals/periods/accounts, `exceptions` slice, `briefing` slice, `postgres` `pgx/v5` adapters, `copilot` hybrid LLM + document ingestion, full table-driven tests). Route: delegated writer (`gentle-ai-worker`, parallel with T3; disjoint surface `services/api/`). Commit: `be1d477`.
+- [x] **T3** (S4, S5, S6): Implement Frontend Horizonte 1 & 2 (pinned `package.json`, aligned accounts, real TanStack Router routes, Reversals & Periods UI, Executive Briefing `/`, Exception Queue `/exceptions`, Copilot Document Dropzone `/copilot`). Route: delegated writer (`gentle-ai-worker`, parallel with T2; disjoint surface `apps/web/`). Commit: `34d588f`.
+- [x] **T4** (S7): Seam check, `make check`, live Postgres persistence verification, live browser verification across all routes, `README.md` update, and independent `gentle-ai-verify`. Route: inline + verifier. Commit: final slice on `feat/h1-h2-ai-native-2026`.
 
 ## Log
 
