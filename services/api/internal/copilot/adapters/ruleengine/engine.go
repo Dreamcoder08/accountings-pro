@@ -17,9 +17,10 @@ import (
 
 const EngineName = "accountings-copilot-v1"
 
-// LedgerReader is the narrow read-only interface the rule engine needs from the ledger module.
+// LedgerReader is the narrow interface the rule engine needs from the ledger module.
 type LedgerReader interface {
 	GetLedgerSummary(ctx context.Context) (ledgerdomain.LedgerSummary, error)
+	ValidateJournalEntry(ctx context.Context, entry ledgerdomain.JournalEntry) (ledgerdomain.ValidationResult, error)
 }
 
 // TemplateReader is the narrow read-only interface the rule engine needs from the templates module.
@@ -64,7 +65,7 @@ func (e *Engine) Assist(ctx context.Context, prompt string) (domain.AssistRespon
 	case domain.IntentAnalyzeLedger:
 		return e.handleAnalyzeLedger(ctx, id, now)
 	case domain.IntentDraftEntry:
-		return e.handleDraftEntry(id, now, lower), nil
+		return e.handleDraftEntry(ctx, id, now, lower)
 	default:
 		return e.handleGeneral(ctx, id, now)
 	}
@@ -110,7 +111,7 @@ func detectIntent(lower string) domain.Intent {
 	return domain.IntentGeneral
 }
 
-func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain.AssistResponse {
+func (e *Engine) handleDraftEntry(ctx context.Context, id string, now time.Time, lower string) (domain.AssistResponse, error) {
 	currency := parseCurrency(lower)
 	amountCents, parsedAmount := parseAmountCents(lower)
 	if amountCents <= 0 {
@@ -130,6 +131,7 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		draft = ledgerdomain.JournalEntry{
 			Reference: "JE-PAY-" + refSuffix,
 			Currency:  currency,
+			Period:    ledgerdomain.DefaultPeriod,
 			Lines: []ledgerdomain.LedgerLine{
 				{
 					AccountCode: "5101",
@@ -183,6 +185,7 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		draft = ledgerdomain.JournalEntry{
 			Reference: "JE-REV-" + refSuffix,
 			Currency:  currency,
+			Period:    ledgerdomain.DefaultPeriod,
 			Lines: []ledgerdomain.LedgerLine{
 				{
 					AccountCode: debitCode,
@@ -218,6 +221,7 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		draft = ledgerdomain.JournalEntry{
 			Reference: "JE-TAX-" + refSuffix,
 			Currency:  currency,
+			Period:    ledgerdomain.DefaultPeriod,
 			Lines: []ledgerdomain.LedgerLine{
 				{
 					AccountCode: "2301",
@@ -257,6 +261,7 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		draft = ledgerdomain.JournalEntry{
 			Reference: "JE-CLD-" + refSuffix,
 			Currency:  currency,
+			Period:    ledgerdomain.DefaultPeriod,
 			Lines: []ledgerdomain.LedgerLine{
 				{
 					AccountCode: "5201",
@@ -296,6 +301,7 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		draft = ledgerdomain.JournalEntry{
 			Reference: "JE-OPX-" + refSuffix,
 			Currency:  currency,
+			Period:    ledgerdomain.DefaultPeriod,
 			Lines: []ledgerdomain.LedgerLine{
 				{
 					AccountCode: "5301",
@@ -326,8 +332,28 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		}
 	}
 
+	confidence := 0.90
 	if !parsedAmount {
+		confidence = 0.78
 		reasoning = append(reasoning, "No explicit amount was detected in the prompt, so a default of 2,500.00 was used; adjust line amounts before posting.")
+	}
+
+	provenance := ledgerdomain.EntryProvenance{
+		SourceType: ledgerdomain.SourceCopilot,
+		SourceRef:  id,
+		Confidence: confidence,
+		Reasoning:  summary,
+	}
+	draft.Provenance = &provenance
+
+	if e.ledger != nil {
+		validation, err := e.ledger.ValidateJournalEntry(ctx, draft)
+		if err != nil {
+			return domain.AssistResponse{}, err
+		}
+		if !validation.Balanced {
+			return domain.AssistResponse{}, ledgerdomain.ValidationError{Errors: validation.Errors}
+		}
 	}
 
 	return domain.AssistResponse{
@@ -336,10 +362,12 @@ func (e *Engine) handleDraftEntry(id string, now time.Time, lower string) domain
 		Summary:            summary,
 		Reasoning:          reasoning,
 		Engine:             EngineName,
+		Confidence:         confidence,
+		Provenance:         provenance,
 		DraftEntry:         &draft,
 		SuggestedFollowUps: followUps,
 		CreatedAt:          now,
-	}
+	}, nil
 }
 
 func (e *Engine) handleRecommendTemplates(ctx context.Context, id string, now time.Time, lower string) (domain.AssistResponse, error) {
@@ -371,6 +399,8 @@ func (e *Engine) handleRecommendTemplates(ctx context.Context, id string, now ti
 		Summary:              summary,
 		Reasoning:            reasoning,
 		Engine:               EngineName,
+		Confidence:           0.95,
+		Provenance:           ledgerdomain.EntryProvenance{SourceType: ledgerdomain.SourceCopilot, SourceRef: id, Confidence: 0.95, Reasoning: summary},
 		RecommendedTemplates: templates,
 		SuggestedFollowUps: []string{
 			"Draft a payroll accrual entry for $5,000 USD",
@@ -429,11 +459,13 @@ func (e *Engine) handleAnalyzeLedger(ctx context.Context, id string, now time.Ti
 	}
 
 	return domain.AssistResponse{
-		ID:        id,
-		Intent:    domain.IntentAnalyzeLedger,
-		Summary:   summary,
-		Reasoning: reasoning,
-		Engine:    EngineName,
+		ID:         id,
+		Intent:     domain.IntentAnalyzeLedger,
+		Summary:    summary,
+		Reasoning:  reasoning,
+		Engine:     EngineName,
+		Confidence: 0.96,
+		Provenance: ledgerdomain.EntryProvenance{SourceType: ledgerdomain.SourceCopilot, SourceRef: id, Confidence: 0.96, Reasoning: summary},
 		SuggestedFollowUps: []string{
 			"Draft a consulting invoice for $4,500 USD",
 			"Draft a cloud infrastructure bill for $1,200 USD",
@@ -469,7 +501,9 @@ func (e *Engine) handleGeneral(ctx context.Context, id string, now time.Time) (d
 			"You can request a real-time trial balance analysis of your posted ledger.",
 			"You can ask for template recommendations across balance, cashflow, tax, payroll, and audit categories.",
 		},
-		Engine: EngineName,
+		Engine:     EngineName,
+		Confidence: 0.95,
+		Provenance: ledgerdomain.EntryProvenance{SourceType: ledgerdomain.SourceCopilot, SourceRef: id, Confidence: 0.95, Reasoning: summary},
 		SuggestedFollowUps: []string{
 			"Draft a payroll accrual for $6,500 USD",
 			"Analyze my current trial balance summary",

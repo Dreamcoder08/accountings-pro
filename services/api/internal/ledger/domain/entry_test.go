@@ -19,6 +19,7 @@ func TestValidateDoubleEntry(t *testing.T) {
 			entry: domain.JournalEntry{
 				Reference: "JE-2026-001",
 				Currency:  "USD",
+				Period:    "2026-12",
 				Lines: []domain.LedgerLine{
 					{AccountCode: "1101", Description: "Cash", DebitCents: 150000, CreditCents: 0},
 					{AccountCode: "4101", Description: "Consulting Revenue", DebitCents: 0, CreditCents: 150000},
@@ -56,13 +57,46 @@ func TestValidateDoubleEntry(t *testing.T) {
 			wantDiff:     0,
 			wantErrCount: 2,
 		},
+		{
+			name: "rejects invalid period format",
+			entry: domain.JournalEntry{
+				Reference: "JE-2026-004",
+				Currency:  "USD",
+				Period:    "2026-13",
+				Lines: []domain.LedgerLine{
+					{AccountCode: "1101", DebitCents: 1000, CreditCents: 0},
+					{AccountCode: "4101", DebitCents: 0, CreditCents: 1000},
+				},
+			},
+			wantBalanced: false,
+			wantDiff:     0,
+			wantErrCount: 1,
+		},
+		{
+			name: "rejects out-of-range provenance confidence",
+			entry: domain.JournalEntry{
+				Reference: "JE-2026-005",
+				Currency:  "USD",
+				Provenance: &domain.EntryProvenance{
+					SourceType: domain.SourceCopilot,
+					Confidence: 1.5,
+				},
+				Lines: []domain.LedgerLine{
+					{AccountCode: "1101", DebitCents: 1000, CreditCents: 0},
+					{AccountCode: "4101", DebitCents: 0, CreditCents: 1000},
+				},
+			},
+			wantBalanced: false,
+			wantDiff:     0,
+			wantErrCount: 1,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := domain.ValidateDoubleEntry(tt.entry, "go-native-v1")
-			if got.Balanced != tt.wantBalanced {
-				t.Errorf("Balanced = %v, want %v (errors: %v)", got.Balanced, tt.wantBalanced, got.Errors)
+			if got.Balanced != tt.wantBalanced || got.Valid != tt.wantBalanced {
+				t.Errorf("Balanced/Valid = (%v/%v), want %v (errors: %v)", got.Balanced, got.Valid, tt.wantBalanced, got.Errors)
 			}
 			if got.DifferenceCents != tt.wantDiff {
 				t.Errorf("DifferenceCents = %d, want %d", got.DifferenceCents, tt.wantDiff)
@@ -74,7 +108,7 @@ func TestValidateDoubleEntry(t *testing.T) {
 	}
 }
 
-func TestAccountName(t *testing.T) {
+func TestAccountNameAndCanonicalAccounts(t *testing.T) {
 	tests := []struct {
 		name string
 		code string
@@ -91,5 +125,33 @@ func TestAccountName(t *testing.T) {
 				t.Errorf("AccountName(%q) = %q, want %q", tt.code, got, tt.want)
 			}
 		})
+	}
+
+	accounts := domain.CanonicalAccounts()
+	if len(accounts) != 12 {
+		t.Fatalf("len(CanonicalAccounts()) = %d, want 12", len(accounts))
+	}
+	if accounts[0].Code != "1101" || accounts[0].Type != domain.AccountAsset {
+		t.Errorf("unexpected first canonical account: %+v", accounts[0])
+	}
+	if accounts[len(accounts)-1].Code != "5301" || accounts[len(accounts)-1].Type != domain.AccountExpense {
+		t.Errorf("unexpected last canonical account: %+v", accounts[len(accounts)-1])
+	}
+}
+
+func TestBuildReversalLines(t *testing.T) {
+	lines := []domain.LedgerLine{
+		{AccountCode: "1101", Description: "Client receipt", DebitCents: 50000, CreditCents: 0},
+		{AccountCode: "4101", Description: "Consulting fee", DebitCents: 0, CreditCents: 50000},
+	}
+	rev := domain.BuildReversalLines(lines)
+	if len(rev) != 2 {
+		t.Fatalf("len = %d, want 2", len(rev))
+	}
+	if rev[0].DebitCents != 0 || rev[0].CreditCents != 50000 {
+		t.Errorf("line 0 not swapped: %+v", rev[0])
+	}
+	if rev[1].DebitCents != 50000 || rev[1].CreditCents != 0 {
+		t.Errorf("line 1 not swapped: %+v", rev[1])
 	}
 }

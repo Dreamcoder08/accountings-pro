@@ -13,11 +13,24 @@ type LedgerValidatorPort interface {
 	Validate(ctx context.Context, entry domain.JournalEntry) (domain.ValidationResult, error)
 }
 
-// EntryRepository is the outbound persistence port for posted journal entries.
+// EntryRepository is the outbound persistence port for immutable posted journal entries.
 type EntryRepository interface {
 	List(ctx context.Context) ([]domain.PostedEntry, error)
+	GetByID(ctx context.Context, id string) (domain.PostedEntry, error)
 	Save(ctx context.Context, entry domain.PostedEntry) error
-	Delete(ctx context.Context, id string) error
+	MarkReversed(ctx context.Context, id string, reversedByID string) error
+}
+
+// PeriodRepository is the outbound persistence port for accounting periods.
+type PeriodRepository interface {
+	ListPeriods(ctx context.Context) ([]domain.AccountingPeriod, error)
+	GetPeriod(ctx context.Context, period string) (domain.AccountingPeriod, error)
+	UpsertPeriod(ctx context.Context, period domain.AccountingPeriod) error
+}
+
+// EntryPostedObserver receives newly posted entries for governed autonomy policy evaluation.
+type EntryPostedObserver interface {
+	OnEntryPosted(ctx context.Context, entry domain.PostedEntry) error
 }
 
 // IDGenerator abstracts identifier generation to keep use cases deterministic in tests.

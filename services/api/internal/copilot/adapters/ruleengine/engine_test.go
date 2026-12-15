@@ -25,7 +25,8 @@ func TestRuleEngineAssist(t *testing.T) {
 	}
 
 	tplSvc := templatesapp.NewService(templatesmem.NewSeededRepository(), fixedIDGen{id: "tpl-x"}, fixedClock)
-	ledgerSvc := ledgerapp.NewService(goengine.NewValidator(), ledgermem.NewSeededRepository(), fixedIDGen{id: "je-x"}, fixedClock)
+	ledgerRepo := ledgermem.NewSeededRepository()
+	ledgerSvc := ledgerapp.NewService(goengine.NewValidator(), ledgerRepo, ledgerRepo, fixedIDGen{id: "je-x"}, fixedClock)
 	engine := ruleengine.NewEngine(ledgerSvc, tplSvc, fixedIDGen{id: "cop-1"}, fixedClock)
 
 	t.Run("drafts valid balanced journal entries across EN and ES prompts", func(t *testing.T) {
@@ -85,6 +86,9 @@ func TestRuleEngineAssist(t *testing.T) {
 				if resp.Engine != ruleengine.EngineName {
 					t.Fatalf("Engine = %q, want %q", resp.Engine, ruleengine.EngineName)
 				}
+				if resp.Confidence <= 0 || resp.Provenance.SourceType != ledgerdomain.SourceCopilot {
+					t.Fatalf("expected confidence & provenance, got %+v", resp)
+				}
 				if resp.DraftEntry == nil {
 					t.Fatalf("expected non-nil DraftEntry")
 				}
@@ -97,6 +101,91 @@ func TestRuleEngineAssist(t *testing.T) {
 				validation := ledgerdomain.ValidateDoubleEntry(*resp.DraftEntry, goengine.EngineName)
 				if !validation.Balanced || validation.TotalDebitCents != tt.wantDebit {
 					t.Fatalf("draft entry failed double-entry validation: %+v (wantDebit=%d)", validation, tt.wantDebit)
+				}
+			})
+		}
+	})
+
+	t.Run("ingests CSV, JSON, XML/UBL, and plain-text receipts into validated drafts", func(t *testing.T) {
+		cases := []struct {
+			name          string
+			req           domain.IngestRequest
+			wantCurrency  string
+			wantDebit     int64
+			wantRef       string
+			wantDebitAcct string
+		}{
+			{
+				name: "CSV bank/vendor invoice",
+				req: domain.IngestRequest{
+					FileName: "cloud-statement.csv",
+					MimeType: "text/csv",
+					Content:  "reference,vendor,currency,amount\nINV-CSV-10,AWS Cloud,USD,1850.00",
+				},
+				wantCurrency:  "USD",
+				wantDebit:     185000,
+				wantRef:       "INV-CSV-10",
+				wantDebitAcct: "5201",
+			},
+			{
+				name: "JSON SaaS customer invoice",
+				req: domain.IngestRequest{
+					FileName: "saas-invoice.json",
+					MimeType: "application/json",
+					Content:  `{"invoiceNumber":"INV-JSON-42","customer":"Acme Corp","description":"SaaS annual subscription","currency":"EUR","total":4900.50}`,
+				},
+				wantCurrency:  "EUR",
+				wantDebit:     490050,
+				wantRef:       "INV-JSON-42",
+				wantDebitAcct: "1201",
+			},
+			{
+				name: "XML UBL invoice snippet",
+				req: domain.IngestRequest{
+					FileName: "ubl-invoice.xml",
+					MimeType: "application/xml",
+					Content:  `<Invoice><ID>UBL-2026-88</ID><Supplier>Gusto Payroll</Supplier><PayableAmount currencyID="USD">6400.00</PayableAmount></Invoice>`,
+				},
+				wantCurrency:  "USD",
+				wantDebit:     640000,
+				wantRef:       "UBL-2026-88",
+				wantDebitAcct: "5101",
+			},
+			{
+				name: "Plain-text receipt",
+				req: domain.IngestRequest{
+					FileName: "office-receipt.txt",
+					MimeType: "text/plain",
+					Content:  "Receipt #REC-901\nVendor: WeWork Space\nTotal: $750.25 USD",
+				},
+				wantCurrency:  "USD",
+				wantDebit:     75025,
+				wantRef:       "REC-901",
+				wantDebitAcct: "5301",
+			},
+		}
+
+		for _, tt := range cases {
+			t.Run(tt.name, func(t *testing.T) {
+				resp, err := engine.IngestDocument(context.Background(), tt.req)
+				if err != nil {
+					t.Fatalf("IngestDocument() error = %v", err)
+				}
+				if resp.Intent != domain.IntentIngestDocument || resp.DraftEntry == nil {
+					t.Fatalf("unexpected response: %+v", resp)
+				}
+				if resp.Provenance.SourceType != ledgerdomain.SourceDocument || resp.Provenance.SourceRef != tt.req.FileName {
+					t.Fatalf("unexpected provenance: %+v", resp.Provenance)
+				}
+				if resp.DraftEntry.Currency != tt.wantCurrency || resp.DraftEntry.Reference != tt.wantRef {
+					t.Fatalf("got currency=%q ref=%q, want %q %q", resp.DraftEntry.Currency, resp.DraftEntry.Reference, tt.wantCurrency, tt.wantRef)
+				}
+				if resp.DraftEntry.Lines[0].AccountCode != tt.wantDebitAcct {
+					t.Fatalf("debit account = %q, want %q", resp.DraftEntry.Lines[0].AccountCode, tt.wantDebitAcct)
+				}
+				val := ledgerdomain.ValidateDoubleEntry(*resp.DraftEntry, goengine.EngineName)
+				if !val.Balanced || val.TotalDebitCents != tt.wantDebit {
+					t.Fatalf("invalid ingested draft: %+v (wantDebit=%d)", val, tt.wantDebit)
 				}
 			})
 		}

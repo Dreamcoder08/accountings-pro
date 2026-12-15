@@ -14,56 +14,61 @@ type Repository struct {
 	templates []domain.Template
 }
 
-func NewSeededRepository() *Repository {
+// DefaultSeedTemplates returns the canonical starter templates shared across memory and Postgres stores.
+func DefaultSeedTemplates() []domain.Template {
 	base := time.Date(2026, time.December, 1, 12, 0, 0, 0, time.UTC)
-	return &Repository{
-		templates: []domain.Template{
-			{
-				ID:          "tpl-balance-001",
-				Title:       "IFRS General Balance Sheet",
-				Description: "Automated double-entry balance sheet workbook with asset, liability, and equity checks.",
-				Category:    domain.CategoryBalance,
-				Tier:        domain.TierBasic,
-				Format:      "xlsx",
-				CreatedAt:   base,
-			},
-			{
-				ID:          "tpl-cashflow-002",
-				Title:       "13-Week Cash Flow Forecast",
-				Description: "Operating, investing, and financing cash flow projection model for SMB advisory.",
-				Category:    domain.CategoryCashflow,
-				Tier:        domain.TierPro,
-				Format:      "xlsx",
-				CreatedAt:   base.Add(24 * time.Hour),
-			},
-			{
-				ID:          "tpl-tax-003",
-				Title:       "Monthly VAT & Tax Reconciliation",
-				Description: "Purchase and sales ledger reconciliation sheet ready for monthly tax filings.",
-				Category:    domain.CategoryTax,
-				Tier:        domain.TierPro,
-				Format:      "xlsx",
-				CreatedAt:   base.Add(48 * time.Hour),
-			},
-			{
-				ID:          "tpl-audit-004",
-				Title:       "External Audit Sampling Matrix",
-				Description: "Materiality threshold calculator and substantive test workpaper template.",
-				Category:    domain.CategoryAudit,
-				Tier:        domain.TierPremium,
-				Format:      "xlsx",
-				CreatedAt:   base.Add(72 * time.Hour),
-			},
-			{
-				ID:          "tpl-payroll-005",
-				Title:       "Global Payroll & Tax Accrual Sheet",
-				Description: "Multi-jurisdiction payroll register with employer taxes, withholdings, and accrual journal breakdown.",
-				Category:    domain.CategoryPayroll,
-				Tier:        domain.TierPro,
-				Format:      "xlsx",
-				CreatedAt:   base.Add(96 * time.Hour),
-			},
+	return []domain.Template{
+		{
+			ID:          "tpl-balance-001",
+			Title:       "IFRS General Balance Sheet",
+			Description: "Automated double-entry balance sheet workbook with asset, liability, and equity checks.",
+			Category:    domain.CategoryBalance,
+			Tier:        domain.TierBasic,
+			Format:      "xlsx",
+			CreatedAt:   base,
 		},
+		{
+			ID:          "tpl-cashflow-002",
+			Title:       "13-Week Cash Flow Forecast",
+			Description: "Operating, investing, and financing cash flow projection model for SMB advisory.",
+			Category:    domain.CategoryCashflow,
+			Tier:        domain.TierPro,
+			Format:      "xlsx",
+			CreatedAt:   base.Add(24 * time.Hour),
+		},
+		{
+			ID:          "tpl-tax-003",
+			Title:       "Monthly VAT & Tax Reconciliation",
+			Description: "Purchase and sales ledger reconciliation sheet ready for monthly tax filings.",
+			Category:    domain.CategoryTax,
+			Tier:        domain.TierPro,
+			Format:      "xlsx",
+			CreatedAt:   base.Add(48 * time.Hour),
+		},
+		{
+			ID:          "tpl-audit-004",
+			Title:       "External Audit Sampling Matrix",
+			Description: "Materiality threshold calculator and substantive test workpaper template.",
+			Category:    domain.CategoryAudit,
+			Tier:        domain.TierPremium,
+			Format:      "xlsx",
+			CreatedAt:   base.Add(72 * time.Hour),
+		},
+		{
+			ID:          "tpl-payroll-005",
+			Title:       "Global Payroll & Tax Accrual Sheet",
+			Description: "Multi-jurisdiction payroll register with employer taxes, withholdings, and accrual journal breakdown.",
+			Category:    domain.CategoryPayroll,
+			Tier:        domain.TierPro,
+			Format:      "xlsx",
+			CreatedAt:   base.Add(96 * time.Hour),
+		},
+	}
+}
+
+func NewSeededRepository() *Repository {
+	return &Repository{
+		templates: DefaultSeedTemplates(),
 	}
 }
 
