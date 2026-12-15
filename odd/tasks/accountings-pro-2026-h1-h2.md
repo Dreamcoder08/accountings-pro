@@ -41,12 +41,20 @@ Status: completed
   - Start Docker Postgres (`docker-compose.yml`), boot Go API against real Postgres, verify data persists across API restart.
   - Verify live frontend routes in browser (`gentle-browser` / HTTP checks), update `README.md`, and run independent `gentle-ai-verify` for High Risk items (item 1: schema/immutability, item 3: replacing `DELETE /entries/{id}`).
 
+- **S8 (Award-Winning shadcn/ui Design System, OKLCH Editorial Palette & Offline Account Alignment)**:
+  - Align all 12 offline `ACCOUNT_PRESETS` labels in `apps/web/src/shared/lib/format.ts` verbatim with `services/api/internal/ledger/domain/entry.go` (`4101` Consulting Revenue, `4102` SaaS Subscription Revenue, etc.).
+  - Adopt `shadcn/ui` architecture: install pinned `class-variance-authority`, add `apps/web/components.json`, expose full shadcn/ui Tailwind v4 OKLCH semantic tokens (`--background`, `--foreground`, `--card`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--radius`) while preserving compatibility with existing utility classes.
+  - Replace the generic emerald/indigo/purple AI template palette with an editorial award-winning fintech palette (**Atelier Obsidian & Warm Alabaster**: warm carbon surfaces + burnished champagne/brass primary + muted verdigris/crimson/ochre financial semantics in dark mode; Swiss warm alabaster + obsidian/bronze in light mode) with WCAG AA contrast and `Instrument Serif` + `Plus Jakarta Sans` + `JetBrains Mono` (`tabular-nums`) typography.
+  - Upgrade `apps/web/src/shared/ui/` primitives (`Button`, `Badge`, `Card`, `Input`, `Select`, `Modal`, `EmptyState`, `Skeleton`, `Toast`) with `cva`, `data-slot`, specular 1px hairlines, and refined micro-elevation; polish all 6 workspace views.
+  - Verify visually in `gentle-browser` (screenshot inspection in dark & light mode), pass `make check`, and merge `feat/h1-h2-ai-native-2026` into `main`.
+
 ## Tasks
 
 - [x] **T1** (S1): Initialize Git baseline + feature branch, update OpenAPI 3.1 contract, SQL migrations (`001_init.sql` + `002_h1_h2.sql`), and `docker-compose.yml` port check. Route: inline. Commit: `1af12d5`.
 - [x] **T2** (S2, S3): Implement Go backend Horizonte 1 & 2 (`ledger` immutability/reversals/periods/accounts, `exceptions` slice, `briefing` slice, `postgres` `pgx/v5` adapters, `copilot` hybrid LLM + document ingestion, full table-driven tests). Route: delegated writer (`gentle-ai-worker`, parallel with T3; disjoint surface `services/api/`). Commit: `be1d477`.
 - [x] **T3** (S4, S5, S6): Implement Frontend Horizonte 1 & 2 (pinned `package.json`, aligned accounts, real TanStack Router routes, Reversals & Periods UI, Executive Briefing `/`, Exception Queue `/exceptions`, Copilot Document Dropzone `/copilot`). Route: delegated writer (`gentle-ai-worker`, parallel with T2; disjoint surface `apps/web/`). Commit: `34d588f`.
-- [x] **T4** (S7): Seam check, `make check`, live Postgres persistence verification, live browser verification across all routes, `README.md` update, and independent `gentle-ai-verify`. Route: inline + verifier. Commit: final slice on `feat/h1-h2-ai-native-2026`.
+- [x] **T4** (S7): Seam check, `make check`, live Postgres persistence verification, live browser verification across all routes, `README.md` update, and independent `gentle-ai-verify`. Route: inline + verifier. Commit: `0e17867`.
+- [x] **T5** (S8): Fix offline account label alignment (`4101`/`4102`), upgrade Design System to `shadcn/ui` (`cva` + OKLCH Atelier Obsidian / Swiss Paper palette + editorial typography), inspect live screenshots, verify `make check`, and merge `feat/h1-h2-ai-native-2026` into `main`. Route: delegated writer (`gentle-ai-worker`, context backstop). Commit: `3d734d9`.
 
 ## Log
 
