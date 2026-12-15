@@ -3,12 +3,19 @@ import {
   postJournalEntry,
   validateLedgerEntry,
 } from "@/modules/ledger/api/ledger-api";
-import type {
-  LedgerValidationResult,
-  ValidateLedgerRequest,
+import {
+  PROVENANCE_SOURCES,
+  type EntryProvenance,
+  type LedgerValidationResult,
+  type ValidateLedgerRequest,
 } from "@/modules/ledger/model/ledger";
+import { ApiError } from "@/shared/lib/api-client";
 import { cn } from "@/shared/lib/cn";
-import { formatCents, getAccountName } from "@/shared/lib/format";
+import {
+  formatCents,
+  formatConfidence,
+  getAccountName,
+} from "@/shared/lib/format";
 import { BADGE_TONE, Badge } from "@/shared/ui/Badge";
 import { BUTTON_SIZE, BUTTON_VARIANT, Button } from "@/shared/ui/Button";
 import {
@@ -16,11 +23,14 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CheckIcon,
+  FileTextIcon,
 } from "@/shared/ui/Icons";
 import { TOAST_TONE, type ToastTone } from "@/shared/ui/Toast";
 
 export interface DraftEntryArtifactProps {
   draft: ValidateLedgerRequest;
+  confidence?: number;
+  provenance?: EntryProvenance;
   onOpenInLedger: (draft: ValidateLedgerRequest) => void;
   onLedgerMutated: () => Promise<void>;
   onNotify: (title: string, description: string, tone: ToastTone) => void;
@@ -28,6 +38,8 @@ export interface DraftEntryArtifactProps {
 
 export function DraftEntryArtifact({
   draft,
+  confidence,
+  provenance,
   onOpenInLedger,
   onLedgerMutated,
   onNotify,
@@ -38,6 +50,26 @@ export function DraftEntryArtifact({
   const [validation, setValidation] = useState<LedgerValidationResult | null>(
     null,
   );
+
+  const effectiveProvenance: EntryProvenance = provenance ??
+    draft.provenance ?? {
+      sourceType: PROVENANCE_SOURCES.COPILOT,
+      confidence: confidence ?? 0.9,
+    };
+
+  const effectiveConfidence = confidence ?? effectiveProvenance.confidence;
+
+  const draftWithProvenance: ValidateLedgerRequest = {
+    ...draft,
+    provenance: effectiveProvenance,
+  };
+
+  const confidenceGradientClass =
+    effectiveConfidence >= 0.9
+      ? "border-positive-border bg-linear-to-r from-positive-soft to-accent-soft text-positive"
+      : effectiveConfidence >= 0.75
+        ? "border-info-border bg-linear-to-r from-info-soft to-elevated text-info"
+        : "border-warning-border bg-linear-to-r from-warning-soft to-negative-soft text-warning";
 
   const totalDebitCents = draft.lines.reduce(
     (sum, line) => sum + line.debitCents,
@@ -53,7 +85,7 @@ export function DraftEntryArtifact({
   async function handleValidate() {
     setValidating(true);
     try {
-      const result = await validateLedgerEntry(draft);
+      const result = await validateLedgerEntry(draftWithProvenance);
       setValidation(result);
       onNotify(
         result.balanced ? "Draft validated" : "Draft validation failed",
@@ -76,17 +108,18 @@ export function DraftEntryArtifact({
   async function handlePost() {
     setPosting(true);
     try {
-      const created = await postJournalEntry(draft);
+      const created = await postJournalEntry(draftWithProvenance);
       setPostedRef(created.reference);
       await onLedgerMutated();
       onNotify(
         "Posted to general ledger",
-        `${created.reference} is now reflected in the trial balance.`,
+        `${created.reference} (${created.period}) is now reflected in the trial balance.`,
         TOAST_TONE.SUCCESS,
       );
     } catch (err) {
+      const isConflict = err instanceof ApiError && err.status === 409;
       onNotify(
-        "Unable to post draft",
+        isConflict ? "Period locked (409 Conflict)" : "Unable to post draft",
         err instanceof Error ? err.message : "Unexpected API error.",
         TOAST_TONE.ERROR,
       );
@@ -103,13 +136,18 @@ export function DraftEntryArtifact({
             <BookOpenIcon size={14} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs font-semibold text-ink">
                 {draft.reference}
               </span>
               <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] uppercase text-muted">
                 {draft.currency}
               </span>
+              {draft.period ? (
+                <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                  {draft.period}
+                </span>
+              ) : null}
             </div>
             <p className="text-[11px] text-faint">
               Interactive Journal Entry Artifact
@@ -117,17 +155,51 @@ export function DraftEntryArtifact({
           </div>
         </div>
 
-        <Badge
-          tone={
-            postedRef
-              ? BADGE_TONE.SUCCESS
-              : isBalanced
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+              confidenceGradientClass,
+            )}
+          >
+            Confidence {formatConfidence(effectiveConfidence)}
+          </span>
+          <Badge
+            tone={
+              postedRef
                 ? BADGE_TONE.SUCCESS
-                : BADGE_TONE.DANGER
-          }
-        >
-          {postedRef ? `Posted · ${postedRef}` : isBalanced ? "Balanced" : "Unbalanced"}
-        </Badge>
+                : isBalanced
+                  ? BADGE_TONE.SUCCESS
+                  : BADGE_TONE.DANGER
+            }
+          >
+            {postedRef
+              ? `Posted · ${postedRef}`
+              : isBalanced
+                ? "Balanced"
+                : "Unbalanced"}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-subtle bg-canvas/70 px-4 py-2 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1 font-medium text-ink">
+          <FileTextIcon size={12} className="text-accent" />
+          Provenance:
+        </span>
+        <span className="rounded border border-subtle bg-surface px-1.5 py-0.5 font-mono uppercase text-faint">
+          {effectiveProvenance.sourceType}
+        </span>
+        {effectiveProvenance.sourceRef ? (
+          <span className="font-mono text-ink">
+            {effectiveProvenance.sourceRef}
+          </span>
+        ) : null}
+        {effectiveProvenance.reasoning ? (
+          <span className="truncate text-faint">
+            · {effectiveProvenance.reasoning}
+          </span>
+        ) : null}
       </div>
 
       <div className="overflow-x-auto px-4 py-3">
@@ -210,7 +282,7 @@ export function DraftEntryArtifact({
         <Button
           variant={BUTTON_VARIANT.GHOST}
           size={BUTTON_SIZE.SM}
-          onClick={() => onOpenInLedger(draft)}
+          onClick={() => onOpenInLedger(draftWithProvenance)}
         >
           <span>Open in Ledger Studio</span>
           <ArrowRightIcon size={13} />

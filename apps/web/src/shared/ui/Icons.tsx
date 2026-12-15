@@ -214,3 +214,90 @@ export function LayersIcon(props: Readonly<IconProps>) {
     </BaseIcon>
   );
 }
+
+export function HomeIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1.5 1.5 0 0 1 3 0V21H18a1 1 0 0 0 1-1V9.5" />
+    </BaseIcon>
+  );
+}
+
+export function ShieldAlertIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
+    </BaseIcon>
+  );
+}
+
+export function ShieldCheckIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" />
+      <path d="M9 12l2 2 4-4" />
+    </BaseIcon>
+  );
+}
+
+export function RotateCcwIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </BaseIcon>
+  );
+}
+
+export function LockIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <rect width="16" height="10" x="4" y="11" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </BaseIcon>
+  );
+}
+
+export function UnlockIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <rect width="16" height="10" x="4" y="11" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+    </BaseIcon>
+  );
+}
+
+export function UploadIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 15V4" />
+      <path d="M7 9l5-5 5 5" />
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </BaseIcon>
+  );
+}
+
+export function FileTextIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+      <path d="M14 2v5h5" />
+      <path d="M9 13h6" />
+      <path d="M9 17h4" />
+    </BaseIcon>
+  );
+}
+
+export function RefreshIcon(props: Readonly<IconProps>) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M21 12a9 9 0 0 0-15.5-6.3L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 15.5 6.3L21 16" />
+      <path d="M21 21v-5h-5" />
+    </BaseIcon>
+  );
+}

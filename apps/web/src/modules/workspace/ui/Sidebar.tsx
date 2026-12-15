@@ -1,20 +1,23 @@
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { JournalEntry } from "@/modules/ledger/model/ledger";
 import {
   API_STATUS,
   THEME_MODES,
-  WORKSPACE_VIEWS,
+  WORKSPACE_ROUTES,
   type ApiStatus,
   type ThemeMode,
-  type WorkspaceView,
+  type WorkspaceRoute,
 } from "@/modules/workspace/model/workspace";
 import { cn } from "@/shared/lib/cn";
 import { formatCents } from "@/shared/lib/format";
 import {
   BookOpenIcon,
   CommandIcon,
+  HomeIcon,
   LayoutGridIcon,
   MoonIcon,
   ScaleIcon,
+  ShieldAlertIcon,
   SidebarIcon,
   SparklesIcon,
   SunIcon,
@@ -22,14 +25,16 @@ import {
 } from "@/shared/ui/Icons";
 
 export interface SidebarProps {
-  activeView: WorkspaceView;
   collapsed: boolean;
   mobileOpen: boolean;
   theme: ThemeMode;
   apiStatus: ApiStatus;
+  storageMode: string;
+  copilotEngine: string;
   engineName: string;
+  openExceptionsCount: number;
   recentEntries: readonly JournalEntry[];
-  onSelectView: (view: WorkspaceView) => void;
+  onNavigate: (route: WorkspaceRoute) => void;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
   onOpenCommandPalette: () => void;
@@ -37,62 +42,92 @@ export interface SidebarProps {
 }
 
 const NAV_ICON_KINDS = {
+  BRIEFING: "briefing",
   SPARKLES: "sparkles",
   LEDGER: "ledger",
   BALANCE: "balance",
+  EXCEPTIONS: "exceptions",
   TEMPLATES: "templates",
 } as const;
 
 type NavIconKind = (typeof NAV_ICON_KINDS)[keyof typeof NAV_ICON_KINDS];
 
 interface NavItem {
-  id: WorkspaceView;
+  to: WorkspaceRoute;
   label: string;
   icon: NavIconKind;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { id: WORKSPACE_VIEWS.COPILOT, label: "AI Copilot", icon: NAV_ICON_KINDS.SPARKLES },
   {
-    id: WORKSPACE_VIEWS.LEDGER,
+    to: WORKSPACE_ROUTES.BRIEFING,
+    label: "Executive Briefing",
+    icon: NAV_ICON_KINDS.BRIEFING,
+  },
+  {
+    to: WORKSPACE_ROUTES.COPILOT,
+    label: "AI Copilot",
+    icon: NAV_ICON_KINDS.SPARKLES,
+  },
+  {
+    to: WORKSPACE_ROUTES.LEDGER,
     label: "Double-Entry Ledger",
     icon: NAV_ICON_KINDS.LEDGER,
   },
   {
-    id: WORKSPACE_VIEWS.TRIAL_BALANCE,
+    to: WORKSPACE_ROUTES.TRIAL_BALANCE,
     label: "Trial Balance",
     icon: NAV_ICON_KINDS.BALANCE,
   },
-  { id: WORKSPACE_VIEWS.TEMPLATES, label: "Templates", icon: NAV_ICON_KINDS.TEMPLATES },
+  {
+    to: WORKSPACE_ROUTES.EXCEPTIONS,
+    label: "Exception Queue",
+    icon: NAV_ICON_KINDS.EXCEPTIONS,
+  },
+  {
+    to: WORKSPACE_ROUTES.TEMPLATES,
+    label: "Templates",
+    icon: NAV_ICON_KINDS.TEMPLATES,
+  },
 ];
 
 function NavIcon({ kind }: Readonly<{ kind: NavIconKind }>) {
   switch (kind) {
+    case NAV_ICON_KINDS.BRIEFING:
+      return <HomeIcon size={16} />;
     case NAV_ICON_KINDS.SPARKLES:
       return <SparklesIcon size={16} />;
     case NAV_ICON_KINDS.LEDGER:
       return <BookOpenIcon size={16} />;
     case NAV_ICON_KINDS.BALANCE:
       return <ScaleIcon size={16} />;
+    case NAV_ICON_KINDS.EXCEPTIONS:
+      return <ShieldAlertIcon size={16} />;
     case NAV_ICON_KINDS.TEMPLATES:
       return <LayoutGridIcon size={16} />;
   }
 }
 
 export function Sidebar({
-  activeView,
   collapsed,
   mobileOpen,
   theme,
   apiStatus,
+  storageMode,
+  copilotEngine,
   engineName,
+  openExceptionsCount,
   recentEntries,
-  onSelectView,
+  onNavigate,
   onToggleCollapse,
   onCloseMobile,
   onOpenCommandPalette,
   onToggleTheme,
 }: Readonly<SidebarProps>) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
   const statusColor =
     apiStatus === API_STATUS.ONLINE
       ? "bg-positive"
@@ -102,7 +137,7 @@ export function Sidebar({
 
   const statusLabel =
     apiStatus === API_STATUS.ONLINE
-      ? "Go API Online"
+      ? `API Online · ${storageMode}`
       : apiStatus === API_STATUS.OFFLINE
         ? "Go API Offline"
         : "Checking API";
@@ -126,7 +161,9 @@ export function Sidebar({
                   </span>
                 </div>
                 <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-faint">
-                  <span className={cn("h-1.5 w-1.5 rounded-full", statusColor)} />
+                  <span
+                    className={cn("h-1.5 w-1.5 rounded-full", statusColor)}
+                  />
                   <span className="truncate">{statusLabel}</span>
                 </div>
               </div>
@@ -178,29 +215,40 @@ export function Sidebar({
 
         <nav aria-label="Primary navigation" className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id;
+            const isActive = pathname === item.to;
+            const showExceptionsBadge =
+              item.to === WORKSPACE_ROUTES.EXCEPTIONS &&
+              openExceptionsCount > 0;
+
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  onSelectView(item.id);
-                  onCloseMobile();
-                }}
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onCloseMobile}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors",
+                  "flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors",
                   collapsed && "justify-center",
                   isActive
                     ? "bg-elevated text-ink shadow-2xs"
                     : "text-muted hover:bg-subtle-fill hover:text-ink",
                 )}
               >
-                <span className={cn(isActive ? "text-accent" : "text-faint")}>
-                  <NavIcon kind={item.icon} />
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className={cn(isActive ? "text-accent" : "text-faint")}>
+                    <NavIcon kind={item.icon} />
+                  </span>
+                  {!collapsed ? (
+                    <span className="truncate">{item.label}</span>
+                  ) : null}
                 </span>
-                {!collapsed ? <span className="truncate">{item.label}</span> : null}
-              </button>
+
+                {!collapsed && showExceptionsBadge ? (
+                  <span className="rounded-full border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-warning">
+                    {openExceptionsCount}
+                  </span>
+                ) : null}
+              </Link>
             );
           })}
         </nav>
@@ -216,7 +264,7 @@ export function Sidebar({
                   key={entry.id}
                   type="button"
                   onClick={() => {
-                    onSelectView(WORKSPACE_VIEWS.LEDGER);
+                    onNavigate(WORKSPACE_ROUTES.LEDGER);
                     onCloseMobile();
                   }}
                   className="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-subtle-fill"
@@ -244,7 +292,10 @@ export function Sidebar({
           {!collapsed ? (
             <div className="min-w-0">
               <p className="truncate font-mono text-[11px] text-muted">
-                {engineName} · Rust-ready
+                {engineName}
+              </p>
+              <p className="truncate font-mono text-[10px] text-faint">
+                copilot: {copilotEngine}
               </p>
             </div>
           ) : null}

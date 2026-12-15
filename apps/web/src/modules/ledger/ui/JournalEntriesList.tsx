@@ -1,35 +1,57 @@
 import { useState } from "react";
-import type { JournalEntry } from "@/modules/ledger/model/ledger";
+import {
+  ENTRY_STATUSES,
+  PROVENANCE_SOURCES,
+  type Account,
+  type JournalEntry,
+} from "@/modules/ledger/model/ledger";
 import { cn } from "@/shared/lib/cn";
 import {
   formatCents,
+  formatConfidence,
   formatRelativeTime,
   getAccountName,
 } from "@/shared/lib/format";
 import { BADGE_TONE, Badge } from "@/shared/ui/Badge";
 import { BUTTON_SIZE, BUTTON_VARIANT, Button } from "@/shared/ui/Button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/Card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import {
   BookOpenIcon,
   ChevronDownIcon,
+  RotateCcwIcon,
   SearchIcon,
-  TrashIcon,
 } from "@/shared/ui/Icons";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 export interface JournalEntriesListProps {
   entries: readonly JournalEntry[];
+  accounts?: readonly Account[];
   loading: boolean;
-  deletingId: string | null;
-  onDelete: (entry: JournalEntry) => Promise<void>;
+  reversingId: string | null;
+  onRequestReverse: (entry: JournalEntry) => void;
+}
+
+function resolveAccountLabel(
+  code: string,
+  accounts: readonly Account[],
+): string {
+  const match = accounts.find((account) => account.code === code.trim());
+  return match ? match.name : getAccountName(code);
 }
 
 export function JournalEntriesList({
   entries,
+  accounts = [],
   loading,
-  deletingId,
-  onDelete,
+  reversingId,
+  onRequestReverse,
 }: Readonly<JournalEntriesListProps>) {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -39,7 +61,10 @@ export function JournalEntriesList({
     if (normalized.length === 0) {
       return true;
     }
-    if (entry.reference.toLowerCase().includes(normalized)) {
+    if (
+      entry.reference.toLowerCase().includes(normalized) ||
+      entry.period.toLowerCase().includes(normalized)
+    ) {
       return true;
     }
     return entry.lines.some(
@@ -53,10 +78,10 @@ export function JournalEntriesList({
     <Card>
       <CardHeader className="flex-col gap-3 border-b border-subtle sm:flex-row sm:items-center">
         <div>
-          <CardTitle>Posted Journal Entries</CardTitle>
+          <CardTitle>Immutable Journal Entries</CardTitle>
           <CardDescription className="mt-1">
-            Immutable double-entry ledger history synchronized with the trial
-            balance.
+            Append-only double-entry ledger history with reversing-entry audit
+            lineage and provenance.
           </CardDescription>
         </div>
 
@@ -69,7 +94,7 @@ export function JournalEntriesList({
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search reference or account..."
+            placeholder="Search reference, period, or code..."
             aria-label="Search posted journal entries"
             className="h-8 w-full rounded-xl border border-subtle bg-canvas pr-3 pl-8 text-xs text-ink placeholder:text-faint focus:border-strong focus:outline-none"
           />
@@ -93,10 +118,25 @@ export function JournalEntriesList({
           <div className="flex flex-col gap-2">
             {filteredEntries.map((entry) => {
               const isExpanded = expandedId === entry.id;
+              const isReversed =
+                entry.status === ENTRY_STATUSES.REVERSED ||
+                Boolean(entry.reversedByEntryId);
+              const isReversal = Boolean(entry.reversalOfEntryId);
+              const provenance = entry.provenance;
+              const confidenceTone =
+                provenance && provenance.confidence >= 0.85
+                  ? BADGE_TONE.SUCCESS
+                  : provenance && provenance.confidence >= 0.7
+                    ? BADGE_TONE.INFO
+                    : BADGE_TONE.WARNING;
+
               return (
                 <div
                   key={entry.id}
-                  className="overflow-hidden rounded-xl border border-subtle bg-canvas transition-colors hover:border-strong"
+                  className={cn(
+                    "overflow-hidden rounded-xl border bg-canvas transition-colors hover:border-strong",
+                    isReversed ? "border-subtle opacity-85" : "border-subtle",
+                  )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <button
@@ -115,19 +155,60 @@ export function JournalEntriesList({
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-semibold text-ink">
+                          <span
+                            className={cn(
+                              "font-mono text-sm font-semibold text-ink",
+                              isReversed && "line-through opacity-75",
+                            )}
+                          >
                             {entry.reference}
                           </span>
-                          <Badge tone={BADGE_TONE.SUCCESS}>Balanced</Badge>
-                          <span className="font-mono text-[11px] text-faint">
-                            {entry.lines.length} lines · {entry.engine}
+
+                          {isReversed ? (
+                            <Badge tone={BADGE_TONE.WARNING}>Reversed</Badge>
+                          ) : isReversal ? (
+                            <Badge tone={BADGE_TONE.INFO}>Reversal</Badge>
+                          ) : (
+                            <Badge tone={BADGE_TONE.SUCCESS}>Posted</Badge>
+                          )}
+
+                          <span className="rounded-md border border-subtle bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                            {entry.period}
                           </span>
+
+                          {provenance ? (
+                            <Badge tone={confidenceTone} className="py-0 text-[10px]">
+                              <span className="uppercase">
+                                {provenance.sourceType}
+                              </span>
+                              {provenance.sourceType !==
+                              PROVENANCE_SOURCES.MANUAL ? (
+                                <span>
+                                  · {formatConfidence(provenance.confidence)}
+                                </span>
+                              ) : null}
+                            </Badge>
+                          ) : null}
+
+                          {entry.reversalOfEntryId ? (
+                            <span className="rounded-md border border-info-border bg-info-soft px-1.5 py-0.5 font-mono text-[10px] text-info">
+                              Reversal of {entry.reversalOfEntryId}
+                            </span>
+                          ) : null}
+
+                          {entry.reversedByEntryId ? (
+                            <span className="rounded-md border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] text-warning">
+                              Reversed by {entry.reversedByEntryId}
+                            </span>
+                          ) : null}
                         </div>
+
                         <p className="mt-0.5 truncate text-xs text-muted">
                           {entry.lines
                             .map((line) => line.accountCode)
                             .join(" → ")}{" "}
-                          · Posted {formatRelativeTime(entry.postedAt)}
+                          · {entry.lines.length} lines · {entry.engine} · Posted{" "}
+                          {formatRelativeTime(entry.postedAt)}
                         </p>
                       </div>
                     </button>
@@ -136,21 +217,52 @@ export function JournalEntriesList({
                       <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                         {formatCents(entry.totalDebitCents, entry.currency)}
                       </span>
-                      <Button
-                        variant={BUTTON_VARIANT.GHOST}
-                        size={BUTTON_SIZE.SM}
-                        disabled={deletingId === entry.id}
-                        onClick={() => onDelete(entry)}
-                        aria-label={`Delete journal entry ${entry.reference}`}
-                        className="hover:text-negative"
-                      >
-                        <TrashIcon size={14} />
-                      </Button>
+                      {!isReversed ? (
+                        <Button
+                          variant={BUTTON_VARIANT.SECONDARY}
+                          size={BUTTON_SIZE.SM}
+                          disabled={reversingId === entry.id}
+                          onClick={() => onRequestReverse(entry)}
+                          aria-label={`Reverse journal entry ${entry.reference}`}
+                          className="hover:border-negative-border hover:text-negative"
+                        >
+                          <RotateCcwIcon size={13} />
+                          <span>
+                            {reversingId === entry.id
+                              ? "Reversing..."
+                              : "Reverse"}
+                          </span>
+                        </Button>
+                      ) : null}
                     </div>
                   </div>
 
                   {isExpanded ? (
                     <div className="border-t border-subtle bg-surface/60 px-4 py-3">
+                      {provenance &&
+                      (provenance.sourceRef || provenance.reasoning) ? (
+                        <div className="mb-3 rounded-xl border border-subtle bg-canvas px-3 py-2 text-xs text-muted">
+                          <span className="font-medium text-ink">
+                            Provenance:
+                          </span>{" "}
+                          <span className="font-mono uppercase text-faint">
+                            {provenance.sourceType}
+                          </span>
+                          {provenance.sourceRef ? (
+                            <span className="font-mono text-muted">
+                              {" "}
+                              ({provenance.sourceRef})
+                            </span>
+                          ) : null}
+                          {provenance.reasoning ? (
+                            <span className="text-muted">
+                              {" "}
+                              — {provenance.reasoning}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[480px] text-left text-xs">
                           <thead>
@@ -163,11 +275,13 @@ export function JournalEntriesList({
                           </thead>
                           <tbody className="divide-y divide-subtle">
                             {entry.lines.map((line, index) => (
-                              <tr key={`${entry.id}-${line.accountCode}-${index}`}>
+                              <tr
+                                key={`${entry.id}-${line.accountCode}-${index}`}
+                              >
                                 <td className="py-2 pr-3 font-mono text-ink">
                                   {line.accountCode}{" "}
                                   <span className="font-sans text-faint">
-                                    · {getAccountName(line.accountCode)}
+                                    · {resolveAccountLabel(line.accountCode, accounts)}
                                   </span>
                                 </td>
                                 <td className="py-2 pr-3 text-muted">
@@ -180,7 +294,10 @@ export function JournalEntriesList({
                                 </td>
                                 <td className="py-2 text-right font-mono tabular-nums text-positive">
                                   {line.creditCents > 0
-                                    ? formatCents(line.creditCents, entry.currency)
+                                    ? formatCents(
+                                        line.creditCents,
+                                        entry.currency,
+                                      )
                                     : "—"}
                                 </td>
                               </tr>

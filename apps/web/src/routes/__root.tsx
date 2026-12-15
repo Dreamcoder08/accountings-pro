@@ -6,6 +6,8 @@ import {
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router";
+import { WorkspaceProvider } from "@/modules/workspace/model/workspace-context";
+import { WorkspaceShellContainer } from "@/modules/workspace/ui/WorkspaceShellContainer";
 import appCss from "@/styles/app.css?url";
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("accountings-pro-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`;
@@ -25,7 +27,11 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
+      <WorkspaceProvider>
+        <WorkspaceShellContainer>
+          <Outlet />
+        </WorkspaceShellContainer>
+      </WorkspaceProvider>
     </RootDocument>
   );
 }

@@ -1,9 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { requestCopilotAssist } from "@/modules/copilot/api/copilot-api";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import {
+  ingestCopilotDocument,
+  requestCopilotAssist,
+} from "@/modules/copilot/api/copilot-api";
 import {
   COPILOT_INTENT_LABELS,
+  type CopilotIngestRequest,
   type CopilotTurn,
 } from "@/modules/copilot/model/copilot";
+import { DocumentDropzone } from "@/modules/copilot/ui/DocumentDropzone";
 import { DraftEntryArtifact } from "@/modules/copilot/ui/DraftEntryArtifact";
 import type {
   LedgerSummaryResponse,
@@ -11,18 +22,20 @@ import type {
 } from "@/modules/ledger/model/ledger";
 import { TemplateCard } from "@/modules/templates/ui/TemplateCard";
 import { cn } from "@/shared/lib/cn";
-import { formatCents } from "@/shared/lib/format";
+import { formatCents, formatConfidence } from "@/shared/lib/format";
 import { BADGE_TONE, Badge } from "@/shared/ui/Badge";
 import { BUTTON_SIZE, BUTTON_VARIANT, Button } from "@/shared/ui/Button";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
   ChevronDownIcon,
+  FileTextIcon,
   SendIcon,
   SparklesIcon,
+  UploadIcon,
 } from "@/shared/ui/Icons";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import type { ToastTone } from "@/shared/ui/Toast";
+import { TOAST_TONE, type ToastTone } from "@/shared/ui/Toast";
 
 const SUGGESTED_PROMPTS: readonly string[] = [
   "Draft a $4,500 payroll accrual entry",
@@ -55,7 +68,10 @@ export function CopilotCanvasContainer({
   const [promptInput, setPromptInput] = useState("");
   const [turns, setTurns] = useState<CopilotTurn[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [openReasoningIds, setOpenReasoningIds] = useState<Record<string, boolean>>({});
+  const [showDropzoneInThread, setShowDropzoneInThread] = useState(false);
+  const [openReasoningIds, setOpenReasoningIds] = useState<
+    Record<string, boolean>
+  >({});
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -123,6 +139,75 @@ export function CopilotCanvasContainer({
     }
   }
 
+  async function handleIngestDocument(payload: CopilotIngestRequest) {
+    if (submitting) {
+      return;
+    }
+    const notes = promptInput.trim() || payload.notes;
+    const turnId = `turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setPromptInput("");
+    setShowDropzoneInThread(false);
+    setSubmitting(true);
+
+    setTurns((prev) => [
+      ...prev,
+      {
+        id: turnId,
+        prompt: notes
+          ? `Ingest ${payload.fileName}: ${notes}`
+          : `Ingest document ${payload.fileName}`,
+        document: {
+          fileName: payload.fileName,
+          mimeType: payload.mimeType,
+        },
+        response: null,
+        error: null,
+        pending: true,
+      },
+    ]);
+
+    requestAnimationFrame(() => {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    try {
+      const response = await ingestCopilotDocument({
+        ...payload,
+        notes: notes || undefined,
+      });
+      setTurns((prev) =>
+        prev.map((turn) =>
+          turn.id === turnId
+            ? { ...turn, response, pending: false, error: null }
+            : turn,
+        ),
+      );
+      onNotify(
+        "Document ingested",
+        `Extracted balanced draft from ${payload.fileName}.`,
+        TOAST_TONE.SUCCESS,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unable to ingest uploaded document.";
+      setTurns((prev) =>
+        prev.map((turn) =>
+          turn.id === turnId
+            ? { ...turn, pending: false, error: message }
+            : turn,
+        ),
+      );
+      onNotify("Ingestion failed", message, TOAST_TONE.ERROR);
+    } finally {
+      setSubmitting(false);
+      requestAnimationFrame(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  }
+
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submitPrompt(promptInput);
@@ -147,21 +232,23 @@ export function CopilotCanvasContainer({
   return (
     <section className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col justify-between gap-6">
       {!hasConversation ? (
-        <div className="flex flex-1 flex-col items-center justify-center py-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center py-4 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-subtle bg-surface px-3 py-1 text-xs text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            <span>Accountings Pro Copilot · Deterministic Ledger Engine</span>
+            <span>
+              Accountings Pro Copilot · Hybrid LLM &amp; Deterministic Validator
+            </span>
           </div>
 
           <h1 className="mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             What would you like to book or analyze today?
           </h1>
           <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted">
-            Draft balanced double-entry journal postings, inspect live trial
-            balance metrics, or surface compliance templates in seconds.
+            Draft balanced double-entry journal postings, ingest CSV/JSON/XML
+            invoices, or inspect live trial balance metrics with full provenance.
           </p>
 
-          <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="mt-7 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-2xl border border-subtle bg-surface px-4 py-3.5 text-left">
               <p className="text-[11px] font-medium uppercase tracking-wider text-faint">
                 Posted Volume
@@ -170,7 +257,9 @@ export function CopilotCanvasContainer({
                 {summary ? formatCents(summary.totalDebitCents) : "—"}
               </p>
               <p className="mt-0.5 text-xs text-muted">
-                {summary ? `${summary.entryCount} balanced entries` : "Syncing ledger..."}
+                {summary
+                  ? `${summary.entryCount} balanced entries`
+                  : "Syncing ledger..."}
               </p>
             </div>
 
@@ -199,7 +288,17 @@ export function CopilotCanvasContainer({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-5 w-full max-w-3xl">
+            <DocumentDropzone
+              disabled={submitting}
+              onIngestDocument={handleIngestDocument}
+              onError={(message) =>
+                onNotify("Invalid document", message, TOAST_TONE.ERROR)
+              }
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {SUGGESTED_PROMPTS.map((suggestion) => (
               <button
                 key={suggestion}
@@ -237,15 +336,27 @@ export function CopilotCanvasContainer({
               <div key={turn.id} className="flex flex-col gap-4">
                 <div className="flex justify-end">
                   <div className="max-w-xl rounded-2xl border border-subtle bg-elevated px-4 py-3 text-sm text-ink">
-                    {turn.prompt}
+                    {turn.document ? (
+                      <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-md border border-subtle bg-canvas px-2 py-0.5 font-mono text-[11px] text-accent">
+                        <FileTextIcon size={12} />
+                        <span>{turn.document.fileName}</span>
+                      </div>
+                    ) : null}
+                    <p>{turn.prompt}</p>
                   </div>
                 </div>
 
                 {turn.pending ? (
                   <div className="flex flex-col gap-2.5 rounded-2xl border border-subtle bg-surface p-5">
                     <div className="flex items-center gap-2 text-xs text-muted">
-                      <SparklesIcon size={14} className="animate-pulse text-accent" />
-                      <span>Analyzing accounting intent and ledger state...</span>
+                      <SparklesIcon
+                        size={14}
+                        className="animate-pulse text-accent"
+                      />
+                      <span>
+                        Analyzing accounting intent and validating double-entry
+                        invariants...
+                      </span>
                     </div>
                     <Skeleton className="h-4 w-3/4" />
                     <Skeleton className="h-4 w-1/2" />
@@ -261,10 +372,21 @@ export function CopilotCanvasContainer({
                 ) : turn.response ? (
                   <div className="flex flex-col gap-4 rounded-2xl border border-subtle bg-surface p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={BADGE_TONE.AI}>
                           <SparklesIcon size={12} />
                           {COPILOT_INTENT_LABELS[turn.response.intent]}
+                        </Badge>
+                        <Badge
+                          tone={
+                            turn.response.confidence >= 0.85
+                              ? BADGE_TONE.SUCCESS
+                              : turn.response.confidence >= 0.7
+                                ? BADGE_TONE.INFO
+                                : BADGE_TONE.WARNING
+                          }
+                        >
+                          {formatConfidence(turn.response.confidence)} confidence
                         </Badge>
                         <span className="font-mono text-[11px] text-faint">
                           {turn.response.engine}
@@ -278,7 +400,9 @@ export function CopilotCanvasContainer({
                           className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted transition-colors hover:text-ink"
                         >
                           <span>
-                            {reasoningOpen ? "Hide reasoning" : "View reasoning"}{" "}
+                            {reasoningOpen
+                              ? "Hide reasoning"
+                              : "View reasoning"}{" "}
                             ({turn.response.reasoning.length})
                           </span>
                           <ChevronDownIcon
@@ -299,7 +423,7 @@ export function CopilotCanvasContainer({
                     {reasoningOpen && turn.response.reasoning.length > 0 ? (
                       <ol className="space-y-1.5 rounded-xl border border-subtle bg-canvas px-4 py-3 text-xs text-muted">
                         {turn.response.reasoning.map((step, index) => (
-                          <li key={step} className="flex gap-2">
+                          <li key={`${turn.id}-step-${index}`} className="flex gap-2">
                             <span className="font-mono text-faint">
                               {index + 1}.
                             </span>
@@ -312,6 +436,8 @@ export function CopilotCanvasContainer({
                     {turn.response.draftEntry ? (
                       <DraftEntryArtifact
                         draft={turn.response.draftEntry}
+                        confidence={turn.response.confidence}
+                        provenance={turn.response.provenance}
                         onOpenInLedger={onOpenDraftInLedger}
                         onLedgerMutated={onLedgerMutated}
                         onNotify={onNotify}
@@ -335,16 +461,18 @@ export function CopilotCanvasContainer({
                           </Button>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {turn.response.recommendedTemplates.map((template) => (
-                            <TemplateCard
-                              key={template.id}
-                              template={template}
-                              compact
-                              onAskCopilot={(nextPrompt) =>
-                                void submitPrompt(nextPrompt)
-                              }
-                            />
-                          ))}
+                          {turn.response.recommendedTemplates.map(
+                            (template) => (
+                              <TemplateCard
+                                key={template.id}
+                                template={template}
+                                compact
+                                onAskCopilot={(nextPrompt) =>
+                                  void submitPrompt(nextPrompt)
+                                }
+                              />
+                            ),
+                          )}
                         </div>
                       </div>
                     ) : null}
@@ -372,44 +500,64 @@ export function CopilotCanvasContainer({
         </div>
       )}
 
-      <form
-        onSubmit={handleFormSubmit}
-        className="aurora-composer sticky bottom-4 rounded-2xl border border-strong bg-elevated p-3 shadow-xl"
-      >
-        <textarea
-          ref={textareaRef}
-          rows={2}
-          value={promptInput}
-          onChange={(event) => setPromptInput(event.target.value)}
-          onKeyDown={handleTextareaKeyDown}
-          placeholder="Ask Copilot to draft a journal entry, analyze the trial balance, or recommend templates..."
-          aria-label="Ask AI Accounting Copilot"
-          className="w-full resize-none bg-transparent px-2 py-1 text-sm text-ink placeholder:text-faint focus:outline-none"
-        />
+      <div className="sticky bottom-4 flex flex-col gap-2">
+        {hasConversation && showDropzoneInThread ? (
+          <DocumentDropzone
+            disabled={submitting}
+            onIngestDocument={handleIngestDocument}
+            onError={(message) =>
+              onNotify("Invalid document", message, TOAST_TONE.ERROR)
+            }
+          />
+        ) : null}
 
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-subtle pt-2.5">
-          <div className="flex items-center gap-2 text-[11px] text-faint">
-            <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono">
-              Enter
-            </span>
-            <span>to send ·</span>
-            <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono">
-              Shift+Enter
-            </span>
-            <span>for newline</span>
+        <form
+          onSubmit={handleFormSubmit}
+          className="aurora-composer rounded-2xl border border-strong bg-elevated p-3 shadow-xl"
+        >
+          <textarea
+            ref={textareaRef}
+            rows={2}
+            value={promptInput}
+            onChange={(event) => setPromptInput(event.target.value)}
+            onKeyDown={handleTextareaKeyDown}
+            placeholder="Ask Copilot to draft a journal entry, analyze the trial balance, or add notes for an uploaded document..."
+            aria-label="Ask AI Accounting Copilot"
+            className="w-full resize-none bg-transparent px-2 py-1 text-sm text-ink placeholder:text-faint focus:outline-none"
+          />
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2.5">
+            <div className="flex items-center gap-2 text-[11px] text-faint">
+              <Button
+                variant={BUTTON_VARIANT.GHOST}
+                size={BUTTON_SIZE.SM}
+                onClick={() => setShowDropzoneInThread((prev) => !prev)}
+                className="h-7 px-2 text-xs"
+              >
+                <UploadIcon size={13} />
+                <span>
+                  {showDropzoneInThread ? "Hide Dropzone" : "Ingest Document"}
+                </span>
+              </Button>
+              <span className="hidden sm:inline">·</span>
+              <span className="hidden rounded-md border border-subtle bg-canvas px-1.5 py-0.5 font-mono sm:inline">
+                Enter
+              </span>
+              <span className="hidden sm:inline">to send</span>
+            </div>
+
+            <Button
+              type="submit"
+              variant={BUTTON_VARIANT.AI}
+              size={BUTTON_SIZE.SM}
+              disabled={submitting || promptInput.trim().length === 0}
+            >
+              <SendIcon size={13} />
+              <span>{submitting ? "Thinking..." : "Send"}</span>
+            </Button>
           </div>
-
-          <Button
-            type="submit"
-            variant={BUTTON_VARIANT.AI}
-            size={BUTTON_SIZE.SM}
-            disabled={submitting || promptInput.trim().length === 0}
-          >
-            <SendIcon size={13} />
-            <span>{submitting ? "Thinking..." : "Send"}</span>
-          </Button>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
   );
 }
