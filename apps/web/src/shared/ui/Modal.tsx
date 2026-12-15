@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { XIcon } from "@/shared/ui/Icons";
 
@@ -11,6 +11,15 @@ export interface ModalProps {
   children: ReactNode;
 }
 
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type='hidden'])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
 export function Modal({
   open,
   onClose,
@@ -19,19 +28,64 @@ export function Modal({
   maxWidthClass = "max-w-lg",
   children,
 }: Readonly<ModalProps>) {
+  const contentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!open) {
       return;
     }
 
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    function focusFirst() {
+      const content = contentRef.current;
+      if (!content) {
+        return;
+      }
+      const preferred = content.querySelector<HTMLElement>(
+        "input:not([type='hidden']), select, textarea, [data-autofocus]",
+      );
+      const focusable = [preferred, ...content.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)]
+        .filter((element): element is HTMLElement => element !== null);
+      focusable[0]?.focus();
+    }
+
+    const rafId = requestAnimationFrame(focusFirst);
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !contentRef.current) {
+        return;
+      }
+      const focusables = Array.from(
+        contentRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.offsetParent !== null || element === document.activeElement);
+      const first = focusables[0];
+      const last = focusables.at(-1);
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !contentRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) {
@@ -44,9 +98,11 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
+      aria-label={title ?? "Dialog"}
       onClick={onClose}
     >
       <div
+        ref={contentRef}
         data-slot="dialog-content"
         className={cn(
           "w-full overflow-hidden rounded-2xl border border-strong bg-popover text-popover-foreground shadow-2xl",

@@ -144,7 +144,7 @@ export function JournalEntriesList({
                       onClick={() =>
                         setExpandedId(isExpanded ? null : entry.id)
                       }
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                     >
                       <ChevronDownIcon
                         size={15}

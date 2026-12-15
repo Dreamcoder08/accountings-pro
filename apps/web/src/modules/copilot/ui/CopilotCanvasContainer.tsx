@@ -397,7 +397,7 @@ export function CopilotCanvasContainer({
                         <button
                           type="button"
                           onClick={() => toggleReasoning(turn.id)}
-                          className="inline-flex cursor-pointer items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           <span>
                             {reasoningOpen
@@ -484,7 +484,7 @@ export function CopilotCanvasContainer({
                             key={followUp}
                             type="button"
                             onClick={() => void submitPrompt(followUp)}
-                            className="cursor-pointer rounded-full border border-subtle bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-strong hover:text-foreground"
+                            className="cursor-pointer rounded-full border border-subtle bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                           >
                             {followUp}
                           </button>
