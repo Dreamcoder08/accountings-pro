@@ -82,7 +82,7 @@ Most accounting demos are mutable CRUD tables with a chatbot bolted on. **Accoun
 
 ## Architecture at a Glance
 
-**Interactive diagram:** [Hexagonal & Screaming Architecture — source-backed explorer](docs/architecture.html) (standalone HTML, works offline).
+**Interactive diagram:** [Hexagonal & Screaming Architecture — source-backed explorer](docs/architecture.html) (standalone HTML, works offline; source: [`docs/architecture.archify.json`](docs/architecture.archify.json)).
 
 ```mermaid
 flowchart LR
@@ -144,6 +144,8 @@ make check
 ```
 
 Runs `go test -v ./...`, `bun run typecheck` (`tsc --noEmit`), and `bun run build` (client + SSR).
+
+Regenerate the 16:9 README screenshots and walkthrough (`demo.mp4` / `demo.gif`) with `make media` while the dev server is running (uses Playwright + `ffmpeg`).
 
 ---
 

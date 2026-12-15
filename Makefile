@@ -1,4 +1,4 @@
-.PHONY: test-api build-api run-api dev-web build-web typecheck-web check
+.PHONY: test-api build-api run-api dev-web build-web typecheck-web media check
 
 test-api:
 	cd services/api && go test -v ./...
@@ -17,5 +17,8 @@ build-web:
 
 typecheck-web:
 	cd apps/web && bun run typecheck
+
+media:
+	cd apps/web && bun run media
 
 check: test-api typecheck-web build-web
