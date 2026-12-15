@@ -1,98 +1,185 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0c0f;
-  --bg-surface: #12141a;
-  --bg-elevated: #181b23;
-  --bg-hover: #1f232e;
-  --bg-subtle-fill: rgba(255, 255, 255, 0.04);
+  /* shadcn/ui v4 OKLCH semantic tokens — Atelier Obsidian (default dark) */
+  --background: oklch(0.13 0.006 260);
+  --foreground: oklch(0.955 0.006 85);
+  --card: oklch(0.165 0.007 260);
+  --card-foreground: oklch(0.955 0.006 85);
+  --popover: oklch(0.185 0.008 260);
+  --popover-foreground: oklch(0.955 0.006 85);
+  --primary: oklch(0.80 0.105 78);
+  --primary-foreground: oklch(0.15 0.012 75);
+  --secondary: oklch(0.20 0.008 260);
+  --secondary-foreground: oklch(0.92 0.006 85);
+  --muted: oklch(0.20 0.008 260);
+  --muted-foreground: oklch(0.71 0.009 260);
+  --accent: oklch(0.80 0.105 78);
+  --accent-foreground: oklch(0.15 0.012 75);
+  --destructive: oklch(0.68 0.165 22);
+  --destructive-foreground: oklch(0.98 0.004 85);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.13);
+  --ring: oklch(0.80 0.105 78);
+  --radius: 0.75rem;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  /* App surface & editorial fintech tokens */
+  --bg-canvas: var(--background);
+  --bg-surface: var(--card);
+  --bg-elevated: oklch(0.20 0.008 260);
+  --bg-hover: oklch(0.235 0.009 260);
+  --bg-subtle-fill: oklch(1 0 0 / 0.04);
 
-  --text-ink: #f4f5f7;
-  --text-muted: #9ca3af;
-  --text-faint: #6b7280;
-  --text-inverse: #0b0c0f;
+  --border-subtle: oklch(1 0 0 / 0.08);
+  --border-strong: oklch(1 0 0 / 0.16);
 
-  --accent: #10b981;
-  --accent-hover: #059669;
-  --accent-soft: rgba(16, 185, 129, 0.12);
+  --text-ink: var(--foreground);
+  --text-muted: var(--muted-foreground);
+  --text-faint: oklch(0.56 0.009 260);
+  --text-inverse: var(--primary-foreground);
 
-  --ai-from: #10b981;
-  --ai-via: #6366f1;
-  --ai-to: #a855f7;
+  --accent-hover: oklch(0.85 0.11 78);
+  --accent-soft: oklch(0.80 0.105 78 / 0.12);
 
-  --positive: #34d399;
-  --positive-soft: rgba(16, 185, 129, 0.14);
-  --positive-border: rgba(52, 211, 153, 0.28);
+  /* Restrained luminous accent: champagne -> warm pearl -> brushed steel */
+  --ai-from: oklch(0.80 0.105 78);
+  --ai-via: oklch(0.84 0.04 95);
+  --ai-to: oklch(0.74 0.065 225);
 
-  --negative: #fb7185;
-  --negative-soft: rgba(244, 63, 94, 0.14);
-  --negative-border: rgba(251, 113, 133, 0.28);
+  /* Editorial financial semantics */
+  --positive: oklch(0.74 0.115 162);
+  --positive-soft: oklch(0.74 0.115 162 / 0.13);
+  --positive-border: oklch(0.74 0.115 162 / 0.28);
 
-  --warning: #fbbf24;
-  --warning-soft: rgba(245, 158, 11, 0.14);
-  --warning-border: rgba(251, 191, 36, 0.28);
+  --negative: oklch(0.68 0.165 22);
+  --negative-soft: oklch(0.68 0.165 22 / 0.14);
+  --negative-border: oklch(0.68 0.165 22 / 0.30);
 
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.14);
-  --info-border: rgba(56, 189, 248, 0.28);
+  --warning: oklch(0.79 0.13 74);
+  --warning-soft: oklch(0.79 0.13 74 / 0.14);
+  --warning-border: oklch(0.79 0.13 74 / 0.30);
 
-  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
-  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
-  --aurora-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35), 0 8px 32px -8px rgba(16, 185, 129, 0.22), 0 4px 20px -6px rgba(168, 85, 247, 0.2);
+  --info: oklch(0.73 0.09 232);
+  --info-soft: oklch(0.73 0.09 232 / 0.14);
+  --info-border: oklch(0.73 0.09 232 / 0.28);
+
+  --scrollbar-thumb: oklch(1 0 0 / 0.14);
+  --scrollbar-thumb-hover: oklch(1 0 0 / 0.24);
+  --card-shadow: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.35);
+  --composer-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    0 0 0 1px oklch(0.80 0.105 78 / 0.32),
+    0 14px 36px -12px oklch(0.80 0.105 78 / 0.18),
+    0 6px 20px -8px oklch(0 0 0 / 0.55);
 
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg-canvas: #faf9f6;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f3f2ee;
-  --bg-hover: #eae8e2;
-  --bg-subtle-fill: rgba(15, 23, 42, 0.035);
+  /* Swiss Paper & Ink */
+  --background: oklch(0.972 0.006 85);
+  --foreground: oklch(0.17 0.012 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.012 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.012 260);
+  --primary: oklch(0.19 0.014 260);
+  --primary-foreground: oklch(0.98 0.004 85);
+  --secondary: oklch(0.948 0.007 85);
+  --secondary-foreground: oklch(0.19 0.014 260);
+  --muted: oklch(0.948 0.007 85);
+  --muted-foreground: oklch(0.45 0.012 260);
+  --accent: oklch(0.54 0.11 68);
+  --accent-foreground: oklch(0.98 0.004 85);
+  --destructive: oklch(0.54 0.18 24);
+  --destructive-foreground: oklch(0.98 0.004 85);
+  --border: oklch(0.17 0.012 260 / 0.09);
+  --input: oklch(0.17 0.012 260 / 0.14);
+  --ring: oklch(0.54 0.11 68);
 
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
+  --bg-canvas: var(--background);
+  --bg-surface: var(--card);
+  --bg-elevated: oklch(0.948 0.007 85);
+  --bg-hover: oklch(0.922 0.009 85);
+  --bg-subtle-fill: oklch(0.17 0.012 260 / 0.035);
 
-  --text-ink: #111318;
-  --text-muted: #525866;
-  --text-faint: #7c8496;
-  --text-inverse: #ffffff;
+  --border-subtle: oklch(0.17 0.012 260 / 0.09);
+  --border-strong: oklch(0.17 0.012 260 / 0.18);
 
-  --accent: #059669;
-  --accent-hover: #047857;
-  --accent-soft: rgba(5, 150, 105, 0.1);
+  --text-ink: var(--foreground);
+  --text-muted: var(--muted-foreground);
+  --text-faint: oklch(0.56 0.01 260);
+  --text-inverse: var(--primary-foreground);
 
-  --ai-from: #059669;
-  --ai-via: #4f46e5;
-  --ai-to: #9333ea;
+  --accent-hover: oklch(0.47 0.11 68);
+  --accent-soft: oklch(0.54 0.11 68 / 0.10);
 
-  --positive: #047857;
-  --positive-soft: rgba(5, 150, 105, 0.1);
-  --positive-border: rgba(5, 150, 105, 0.24);
+  /* Obsidian -> burnished bronze -> slate steel (high contrast with paper foreground) */
+  --ai-from: oklch(0.22 0.018 260);
+  --ai-via: oklch(0.32 0.055 68);
+  --ai-to: oklch(0.26 0.04 235);
 
-  --negative: #e11d48;
-  --negative-soft: rgba(225, 29, 72, 0.1);
-  --negative-border: rgba(225, 29, 72, 0.24);
+  --positive: oklch(0.47 0.115 162);
+  --positive-soft: oklch(0.47 0.115 162 / 0.10);
+  --positive-border: oklch(0.47 0.115 162 / 0.25);
 
-  --warning: #b45309;
-  --warning-soft: rgba(217, 119, 6, 0.1);
-  --warning-border: rgba(217, 119, 6, 0.24);
+  --negative: oklch(0.54 0.18 24);
+  --negative-soft: oklch(0.54 0.18 24 / 0.09);
+  --negative-border: oklch(0.54 0.18 24 / 0.25);
 
-  --info: #0369a1;
-  --info-soft: rgba(2, 132, 199, 0.1);
-  --info-border: rgba(2, 132, 199, 0.24);
+  --warning: oklch(0.57 0.13 70);
+  --warning-soft: oklch(0.57 0.13 70 / 0.11);
+  --warning-border: oklch(0.57 0.13 70 / 0.26);
 
-  --scrollbar-thumb: rgba(15, 23, 42, 0.16);
-  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
-  --aurora-shadow: 0 0 0 1px rgba(79, 70, 229, 0.3), 0 10px 30px -10px rgba(5, 150, 105, 0.16), 0 4px 16px -6px rgba(147, 51, 234, 0.14);
+  --info: oklch(0.48 0.10 235);
+  --info-soft: oklch(0.48 0.10 235 / 0.10);
+  --info-border: oklch(0.48 0.10 235 / 0.24);
+
+  --scrollbar-thumb: oklch(0.17 0.012 260 / 0.16);
+  --scrollbar-thumb-hover: oklch(0.17 0.012 260 / 0.28);
+  --card-shadow: 0 1px 2px oklch(0.17 0.012 260 / 0.04), 0 4px 12px -4px oklch(0.17 0.012 260 / 0.05);
+  --composer-shadow:
+    0 0 0 1px oklch(0.54 0.11 68 / 0.28),
+    0 12px 32px -10px oklch(0.17 0.012 260 / 0.12),
+    0 4px 16px -6px oklch(0.54 0.11 68 / 0.12);
 
   color-scheme: light;
 }
 
 @theme inline {
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* shadcn/ui semantic color mappings */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Radius scale */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Existing app compatibility mappings */
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-elevated: var(--bg-elevated);
@@ -103,11 +190,9 @@
   --color-strong: var(--border-strong);
 
   --color-ink: var(--text-ink);
-  --color-muted: var(--text-muted);
   --color-faint: var(--text-faint);
   --color-inverse: var(--text-inverse);
 
-  --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
 
@@ -130,18 +215,22 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-border: var(--info-border);
+
+  --shadow-card: var(--card-shadow);
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-canvas);
-    color: var(--text-ink);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     transition: background-color 180ms ease, color 180ms ease;
   }
 
   * {
+    border-color: var(--border);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
@@ -165,11 +254,12 @@
   }
 }
 
-.aurora-composer {
+.atelier-composer {
+  box-shadow: var(--card-shadow);
   transition: box-shadow 220ms ease, border-color 220ms ease;
 }
 
-.aurora-composer:focus-within {
-  border-color: var(--ai-via);
-  box-shadow: var(--aurora-shadow);
+.atelier-composer:focus-within {
+  border-color: var(--ring);
+  box-shadow: var(--composer-shadow);
 }

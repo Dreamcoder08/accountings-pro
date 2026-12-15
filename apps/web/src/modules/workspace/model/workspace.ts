@@ -1,12 +1,14 @@
-export const WORKSPACE_VIEWS = {
-  COPILOT: "copilot",
-  LEDGER: "ledger",
-  TRIAL_BALANCE: "trial-balance",
-  TEMPLATES: "templates",
+export const WORKSPACE_ROUTES = {
+  BRIEFING: "/",
+  COPILOT: "/copilot",
+  LEDGER: "/ledger",
+  TRIAL_BALANCE: "/trial-balance",
+  EXCEPTIONS: "/exceptions",
+  TEMPLATES: "/templates",
 } as const;
 
-export type WorkspaceView =
-  (typeof WORKSPACE_VIEWS)[keyof typeof WORKSPACE_VIEWS];
+export type WorkspaceRoute =
+  (typeof WORKSPACE_ROUTES)[keyof typeof WORKSPACE_ROUTES];
 
 export const THEME_MODES = {
   DARK: "dark",
@@ -23,8 +25,18 @@ export const API_STATUS = {
 
 export type ApiStatus = (typeof API_STATUS)[keyof typeof API_STATUS];
 
+export const STORAGE_MODES = {
+  MEMORY: "memory",
+  POSTGRES: "postgres",
+} as const;
+
+export type StorageMode =
+  (typeof STORAGE_MODES)[keyof typeof STORAGE_MODES];
+
 export interface HealthResponse {
   status: string;
+  storage?: StorageMode | string;
+  copilotEngine?: string;
 }
 
 export interface CommandPaletteItem {

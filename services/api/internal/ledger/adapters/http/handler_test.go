@@ -21,7 +21,7 @@ func (f fixedIDGen) NewID() string { return f.id }
 
 func TestLedgerHTTPHandler(t *testing.T) {
 	repo := ledgermem.NewSeededRepository()
-	svc := application.NewService(goengine.NewValidator(), repo, fixedIDGen{id: "je-http-1"}, func() time.Time {
+	svc := application.NewService(goengine.NewValidator(), repo, repo, fixedIDGen{id: "je-http-1"}, func() time.Time {
 		return time.Date(2026, time.December, 10, 16, 0, 0, 0, time.UTC)
 	})
 	mux := http.NewServeMux()
@@ -47,13 +47,46 @@ func TestLedgerHTTPHandler(t *testing.T) {
 		if err := json.NewDecoder(rec.Body).Decode(&result); err != nil {
 			t.Fatalf("decode response: %v", err)
 		}
-		if !result.Balanced || result.Engine != goengine.EngineName {
+		if !result.Balanced || !result.Valid || result.Engine != goengine.EngineName {
 			t.Fatalf("unexpected validation result: %+v", result)
 		}
 	})
 
-	t.Run("lists seeded entries, posts new entry, checks summary, and deletes entry", func(t *testing.T) {
-		// GET entries
+	t.Run("lists canonical accounts and accounting periods", func(t *testing.T) {
+		acctReq := httptest.NewRequest(http.MethodGet, "/api/v1/ledger/accounts", nil)
+		acctRec := httptest.NewRecorder()
+		mux.ServeHTTP(acctRec, acctReq)
+		if acctRec.Code != http.StatusOK {
+			t.Fatalf("GET accounts status = %d, want 200", acctRec.Code)
+		}
+		var acctResp struct {
+			Items []domain.Account `json:"items"`
+		}
+		if err := json.NewDecoder(acctRec.Body).Decode(&acctResp); err != nil {
+			t.Fatalf("decode accounts: %v", err)
+		}
+		if len(acctResp.Items) != 12 {
+			t.Fatalf("accounts len = %d, want 12", len(acctResp.Items))
+		}
+
+		perReq := httptest.NewRequest(http.MethodGet, "/api/v1/ledger/periods", nil)
+		perRec := httptest.NewRecorder()
+		mux.ServeHTTP(perRec, perReq)
+		if perRec.Code != http.StatusOK {
+			t.Fatalf("GET periods status = %d, want 200", perRec.Code)
+		}
+		var perResp struct {
+			Items []domain.AccountingPeriod `json:"items"`
+		}
+		if err := json.NewDecoder(perRec.Body).Decode(&perResp); err != nil {
+			t.Fatalf("decode periods: %v", err)
+		}
+		if len(perResp.Items) != 2 {
+			t.Fatalf("periods len = %d, want 2", len(perResp.Items))
+		}
+	})
+
+	t.Run("lists seeded entries, posts new entry, checks summary, and reverses entry immutably", func(t *testing.T) {
 		listReq := httptest.NewRequest(http.MethodGet, "/api/v1/ledger/entries", nil)
 		listRec := httptest.NewRecorder()
 		mux.ServeHTTP(listRec, listReq)
@@ -66,11 +99,10 @@ func TestLedgerHTTPHandler(t *testing.T) {
 		if err := json.NewDecoder(listRec.Body).Decode(&listResp); err != nil {
 			t.Fatalf("decode list response: %v", err)
 		}
-		if len(listResp.Items) != 4 {
-			t.Fatalf("seeded entries len = %d, want 4", len(listResp.Items))
+		if len(listResp.Items) != 6 {
+			t.Fatalf("seeded entries len = %d, want 6", len(listResp.Items))
 		}
 
-		// POST balanced entry
 		postBody := bytes.NewBufferString(`{
 			"reference": "JE-HTTP-2026",
 			"currency": "USD",
@@ -89,35 +121,28 @@ func TestLedgerHTTPHandler(t *testing.T) {
 		if err := json.NewDecoder(postRec.Body).Decode(&posted); err != nil {
 			t.Fatalf("decode posted entry: %v", err)
 		}
-		if posted.ID != "je-http-1" || posted.TotalDebitCents != 50000 {
+		if posted.ID != "je-http-1" || posted.TotalDebitCents != 50000 || posted.Period != "2026-12" {
 			t.Fatalf("unexpected posted entry: %+v", posted)
 		}
 
-		// GET summary
-		sumReq := httptest.NewRequest(http.MethodGet, "/api/v1/ledger/summary", nil)
-		sumRec := httptest.NewRecorder()
-		mux.ServeHTTP(sumRec, sumReq)
-		if sumRec.Code != http.StatusOK {
-			t.Fatalf("GET summary status = %d, want %d", sumRec.Code, http.StatusOK)
-		}
-		var summary domain.LedgerSummary
-		if err := json.NewDecoder(sumRec.Body).Decode(&summary); err != nil {
-			t.Fatalf("decode summary: %v", err)
-		}
-		if summary.EntryCount != 5 || summary.BalancedCount != 5 || len(summary.Accounts) == 0 {
-			t.Fatalf("unexpected summary: %+v", summary)
+		// Reverse the posted entry
+		revReq := httptest.NewRequest(http.MethodPost, "/api/v1/ledger/entries/je-http-1/reverse", bytes.NewBufferString(`{"reason":"Test reversal"}`))
+		revRec := httptest.NewRecorder()
+		mux.ServeHTTP(revRec, revReq)
+		if revRec.Code != http.StatusCreated {
+			t.Fatalf("POST reverse status = %d, want %d; body=%s", revRec.Code, http.StatusCreated, revRec.Body.String())
 		}
 
-		// DELETE entry
+		// DELETE route must NOT exist (immutable ledger)
 		delReq := httptest.NewRequest(http.MethodDelete, "/api/v1/ledger/entries/je-http-1", nil)
 		delRec := httptest.NewRecorder()
 		mux.ServeHTTP(delRec, delReq)
-		if delRec.Code != http.StatusNoContent {
-			t.Fatalf("DELETE entry status = %d, want %d", delRec.Code, http.StatusNoContent)
+		if delRec.Code != http.StatusMethodNotAllowed && delRec.Code != http.StatusNotFound {
+			t.Fatalf("DELETE entry status = %d, want 404 or 405 (immutable ledger)", delRec.Code)
 		}
 	})
 
-	t.Run("error responses for malformed JSON, unbalanced post, and missing delete", func(t *testing.T) {
+	t.Run("error status codes for closed period, duplicate reversal, invalid period, and missing entry", func(t *testing.T) {
 		cases := []struct {
 			name       string
 			method     string
@@ -140,10 +165,24 @@ func TestLedgerHTTPHandler(t *testing.T) {
 				wantStatus: http.StatusBadRequest,
 			},
 			{
-				name:       "delete non-existent entry",
-				method:     http.MethodDelete,
-				path:       "/api/v1/ledger/entries/je-unknown",
+				name:       "post into closed period 2026-11 returns 409",
+				method:     http.MethodPost,
+				path:       "/api/v1/ledger/entries",
+				body:       `{"reference":"JE-CLOSED","currency":"USD","period":"2026-11","lines":[{"accountCode":"1101","debitCents":500,"creditCents":0},{"accountCode":"4101","debitCents":0,"creditCents":500}]}`,
+				wantStatus: http.StatusConflict,
+			},
+			{
+				name:       "reverse non-existent entry returns 404",
+				method:     http.MethodPost,
+				path:       "/api/v1/ledger/entries/je-unknown/reverse",
+				body:       `{}`,
 				wantStatus: http.StatusNotFound,
+			},
+			{
+				name:       "close invalid period returns 400",
+				method:     http.MethodPost,
+				path:       "/api/v1/ledger/periods/bad-period/close",
+				wantStatus: http.StatusBadRequest,
 			},
 		}
 

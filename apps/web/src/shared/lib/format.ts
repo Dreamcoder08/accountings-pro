@@ -21,25 +21,28 @@ export interface AccountPreset {
 }
 
 export const ACCOUNT_PRESETS: readonly AccountPreset[] = [
-  { code: "1010", name: "Cash & Bank", type: "Asset" },
-  { code: "1100", name: "Accounts Receivable", type: "Asset" },
-  { code: "1200", name: "Prepaid Expenses", type: "Asset" },
-  { code: "1500", name: "Equipment & Hardware", type: "Asset" },
-  { code: "2010", name: "Accounts Payable", type: "Liability" },
-  { code: "2100", name: "Accrued Payroll", type: "Liability" },
-  { code: "2200", name: "Sales Tax Payable", type: "Liability" },
-  { code: "3010", name: "Owner Equity", type: "Equity" },
-  { code: "4010", name: "Consulting Revenue", type: "Revenue" },
-  { code: "4020", name: "Subscription Revenue", type: "Revenue" },
-  { code: "5010", name: "Payroll Expense", type: "Expense" },
-  { code: "5020", name: "Cloud Infrastructure", type: "Expense" },
-  { code: "5030", name: "Office & Operations", type: "Expense" },
-  { code: "5040", name: "Professional Services", type: "Expense" },
+  { code: "1101", name: "Cash & Equivalents", type: "Asset" },
+  { code: "1201", name: "Accounts Receivable", type: "Asset" },
+  { code: "1501", name: "Software & Equipment", type: "Asset" },
+  { code: "2101", name: "Accounts Payable", type: "Liability" },
+  { code: "2201", name: "Payroll Liabilities", type: "Liability" },
+  { code: "2301", name: "Tax Payable", type: "Liability" },
+  { code: "3101", name: "Owner Equity", type: "Equity" },
+  { code: "4101", name: "Consulting Revenue", type: "Revenue" },
+  { code: "4102", name: "SaaS Subscription Revenue", type: "Revenue" },
+  { code: "5101", name: "Payroll Expense", type: "Expense" },
+  { code: "5201", name: "Cloud Infrastructure", type: "Expense" },
+  { code: "5301", name: "Operating Expenses", type: "Expense" },
 ];
 
 export function getAccountName(code: string): string {
   const match = ACCOUNT_PRESETS.find((preset) => preset.code === code.trim());
   return match ? match.name : "Custom Account";
+}
+
+export function formatConfidence(confidence: number): string {
+  const clamped = Math.max(0, Math.min(1, confidence));
+  return `${Math.round(clamped * 100)}%`;
 }
 
 export function formatCents(cents: number, currency: string = CURRENCIES.USD): string {

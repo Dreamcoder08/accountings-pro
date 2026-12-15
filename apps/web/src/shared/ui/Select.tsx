@@ -1,6 +1,11 @@
+import { cva } from "class-variance-authority";
 import type { Ref, SelectHTMLAttributes } from "react";
 import { cn } from "@/shared/lib/cn";
 import { ChevronDownIcon } from "@/shared/ui/Icons";
+
+export const selectVariants = cva(
+  "h-9 w-full appearance-none rounded-xl border border-input bg-background pr-8 pl-3 text-sm text-foreground transition-all duration-150 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+);
 
 export interface SelectOption {
   value: string;
@@ -22,9 +27,13 @@ export function Select({
   ...props
 }: Readonly<SelectProps>) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-slot="field" className="flex flex-col gap-1.5">
       {label ? (
-        <label htmlFor={id} className="text-xs font-medium text-muted">
+        <label
+          htmlFor={id}
+          data-slot="label"
+          className="text-xs font-medium text-muted-foreground"
+        >
           {label}
         </label>
       ) : null}
@@ -32,10 +41,8 @@ export function Select({
         <select
           ref={ref}
           id={id}
-          className={cn(
-            "h-9 w-full appearance-none rounded-xl border border-subtle bg-canvas pr-8 pl-3 text-sm text-ink transition-colors focus:border-strong focus:outline-none disabled:opacity-50",
-            className,
-          )}
+          data-slot="select"
+          className={cn(selectVariants(), className)}
           {...props}
         >
           {options.map((option) => (

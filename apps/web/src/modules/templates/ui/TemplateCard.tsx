@@ -31,7 +31,7 @@ export function TemplateCard({
   compact = false,
 }: Readonly<TemplateCardProps>) {
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-subtle bg-surface p-5 transition-all duration-150 hover:border-strong hover:bg-elevated/60">
+    <article className="group flex flex-col justify-between rounded-2xl border border-subtle bg-card p-5 shadow-card transition-all duration-150 hover:border-strong hover:bg-elevated/60">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -42,15 +42,15 @@ export function TemplateCard({
               {template.tier.toUpperCase()}
             </Badge>
           </div>
-          <span className="rounded-md border border-subtle bg-canvas px-2 py-0.5 font-mono text-[11px] uppercase text-muted">
+          <span className="rounded-md border border-subtle bg-background px-2 py-0.5 font-mono text-[11px] uppercase text-muted-foreground">
             {template.format}
           </span>
         </div>
 
-        <h3 className="mt-3.5 text-sm font-semibold tracking-tight text-ink">
+        <h3 className="mt-3.5 text-sm font-semibold tracking-tight text-foreground">
           {template.title}
         </h3>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted">
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
           {template.description}
         </p>
       </div>

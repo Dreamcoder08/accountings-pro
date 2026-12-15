@@ -45,10 +45,10 @@ export function TrialBalanceView({
           <p className="text-xs font-medium uppercase tracking-wider text-faint">
             Real-Time Financial Position
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-1.5 font-display text-3xl leading-[1.1] font-normal tracking-tight text-foreground sm:text-[2.2rem]">
             Trial Balance &amp; Analytics
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Aggregated account balances computed directly from posted ledger
             entries.
           </p>
@@ -74,11 +74,11 @@ export function TrialBalanceView({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Total Posted Volume</span>
               <ScaleIcon size={15} className="text-accent" />
             </div>
-            <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink">
+            <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
               {formatCents(summary.totalDebitCents)}
             </p>
             <p className="mt-1 text-xs text-faint">
@@ -88,7 +88,7 @@ export function TrialBalanceView({
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Balanced Integrity</span>
               <ActivityIcon size={15} className="text-positive" />
             </div>
@@ -101,11 +101,11 @@ export function TrialBalanceView({
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Active Accounts</span>
               <LayersIcon size={15} className="text-info" />
             </div>
-            <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink">
+            <p className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
               {summary.activeAccountCount}
             </p>
             <p className="mt-1 text-xs text-faint">
@@ -114,13 +114,13 @@ export function TrialBalanceView({
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-muted">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Validation Engine</span>
               <Badge tone={isTrialBalanced ? BADGE_TONE.SUCCESS : BADGE_TONE.DANGER}>
                 {isTrialBalanced ? "In Balance" : "Variance"}
               </Badge>
             </div>
-            <p className="mt-3 font-mono text-lg font-semibold tracking-tight text-ink">
+            <p className="mt-3 font-mono text-lg font-semibold tracking-tight text-foreground">
               {summary.engine}
             </p>
             <p className="mt-1 text-xs text-faint">
@@ -222,9 +222,9 @@ export function TrialBalanceView({
                           className={cn(
                             "py-3 text-right font-mono font-semibold tabular-nums",
                             row.netBalanceCents > 0
-                              ? "text-ink"
+                              ? "text-foreground"
                               : row.netBalanceCents < 0
-                                ? "text-muted"
+                                ? "text-muted-foreground"
                                 : "text-faint",
                           )}
                         >

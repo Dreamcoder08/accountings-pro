@@ -95,7 +95,7 @@ export function CommandPaletteModal({
 
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="px-4 py-8 text-center text-xs text-muted">
+            <p className="px-4 py-8 text-center text-xs text-muted-foreground">
               No commands matching &ldquo;{query}&rdquo;.
             </p>
           ) : (
@@ -109,18 +109,18 @@ export function CommandPaletteModal({
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => handleSelect(item)}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+                      "flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                       isSelected
-                        ? "bg-elevated text-ink"
-                        : "text-muted hover:bg-subtle-fill",
+                        ? "bg-elevated text-foreground"
+                        : "text-muted-foreground hover:bg-subtle-fill",
                     )}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded-md border border-subtle bg-canvas px-1.5 py-0.5 text-[10px] font-medium uppercase text-faint">
+                        <span className="rounded-md border border-subtle bg-background px-1.5 py-0.5 text-[10px] font-medium uppercase text-faint">
                           {item.group}
                         </span>
-                        <span className="truncate text-sm font-medium text-ink">
+                        <span className="truncate text-sm font-medium text-foreground">
                           {item.label}
                         </span>
                       </div>

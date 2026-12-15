@@ -40,33 +40,46 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      data-slot="dialog"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
+        data-slot="dialog-content"
         className={cn(
-          "w-full overflow-hidden rounded-2xl border border-strong bg-surface shadow-2xl",
+          "w-full overflow-hidden rounded-2xl border border-strong bg-popover text-popover-foreground shadow-2xl",
           maxWidthClass,
         )}
         onClick={(event) => event.stopPropagation()}
       >
         {title ? (
-          <div className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4">
+          <div
+            data-slot="dialog-header"
+            className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4"
+          >
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-ink">
+              <h2
+                data-slot="dialog-title"
+                className="text-base font-semibold tracking-tight text-foreground"
+              >
                 {title}
               </h2>
               {description ? (
-                <p className="mt-0.5 text-xs text-muted">{description}</p>
+                <p
+                  data-slot="dialog-description"
+                  className="mt-0.5 text-xs text-muted-foreground"
+                >
+                  {description}
+                </p>
               ) : null}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle-fill hover:text-ink"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-subtle-fill hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <XIcon size={15} />
             </button>
