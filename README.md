@@ -145,7 +145,7 @@ make check
 
 Runs `go test -v ./...`, `bun run typecheck` (`tsc --noEmit`), and `bun run build` (client + SSR).
 
-Regenerate the 16:9 README screenshots and walkthrough (`demo.mp4` / `demo.gif`) with `make media` while the dev server is running (uses Playwright + `ffmpeg`).
+Regenerate the 16:9 README screenshots and walkthrough (`demo.mp4` / `demo.gif`) with `make media` while the dev server is running. Requires `ffmpeg` and the Playwright Chromium binary (`cd apps/web && bunx playwright install chromium` once).
 
 ---
 
